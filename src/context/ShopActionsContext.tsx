@@ -7,6 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { products, type Product } from "@/data/products";
 
 export interface InquiryBagItem {
@@ -74,6 +76,7 @@ function normalizeQuantity(quantity: number) {
 export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [inquiryItems, setInquiryItems] = useState<InquiryBagItem[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     setFavoriteIds(readStoredValue<string[]>(FAVORITES_KEY, []));
@@ -107,6 +110,11 @@ export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
       quantity: normalizeQuantity(item.quantity),
     };
     const nextKey = getInquiryItemKey(normalizedItem);
+    const product = productById.get(item.productId);
+
+    toast(product ? `${product.name} added to your bag` : "Added to your bag", {
+      action: { label: "View bag", onClick: () => navigate("/inquiry-bag") },
+    });
 
     setInquiryItems((currentItems) => {
       const existingItem = currentItems.find(
@@ -128,7 +136,7 @@ export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
           : candidate,
       );
     });
-  }, []);
+  }, [navigate]);
 
   const removeFromInquiryBag = useCallback((key: string) => {
     setInquiryItems((currentItems) =>

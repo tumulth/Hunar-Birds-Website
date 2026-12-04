@@ -9,6 +9,7 @@ import Footer from "./components/SiteFooter";
 import ScrollToTop from "./components/ScrollToTop";
 import WhatsAppButton from "./components/FloatingWhatsAppButton";
 import { ShopActionsProvider } from "./context/ShopActionsContext";
+import { PaperGrain } from "./components/craft";
 
 const Index = lazy(() => import("./pages/HomePage"));
 const ShopCrochet = lazy(() => import("./pages/ShopCrochet"));
@@ -79,6 +80,7 @@ export default function App() {
 
               <Footer />
               <WhatsAppButton />
+              <PaperGrain />
 
             </div>
 

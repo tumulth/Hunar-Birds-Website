@@ -1,35 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Heart, MessageCircle, Minus, Plus } from "lucide-react";
 import {
-  Clock3,
-  CreditCard,
-  Heart,
-  Palette,
-  Ruler,
-  ShieldCheck,
-  ShoppingBag,
-  Star,
-  Truck,
-} from "lucide-react";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import ProductCard from "@/components/ProductCard";
+import Reveal from "@/components/Reveal";
+import { CrochetFlower, HandTick, PriceTag, Tape } from "@/components/craft";
 import { useShopActions } from "@/context/ShopActionsContext";
 import {
   categoryLabels,
   formatPrice,
-  getAverageRating,
   getProductById,
   getProductImageAlt,
   getRelatedProducts,
   stockStatusLabels,
 } from "@/data/products";
-import {
-  buildAbsoluteUrl,
-  buildUpiPaymentUrl,
-  buildWhatsAppUrl,
-  siteConfig,
-} from "@/data/site";
+import { buildAbsoluteUrl, buildWhatsAppUrl, siteConfig } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
-import { getDeliveryEstimate, getStockBadgeTone } from "@/lib/delivery";
+import { getDeliveryEstimate } from "@/lib/delivery";
 import { cn } from "@/lib/utils";
 
 const ProductDetailPage = () => {
@@ -55,10 +47,7 @@ const ProductDetailPage = () => {
         name: product.name,
         description: product.seoDescription,
         image: product.images.map((image) => buildAbsoluteUrl(image)),
-        brand: {
-          "@type": "Brand",
-          name: siteConfig.name,
-        },
+        brand: { "@type": "Brand", name: siteConfig.name },
         category: categoryLabels[product.category],
         material: product.materials.join(", "),
         offers: {
@@ -70,23 +59,6 @@ const ProductDetailPage = () => {
             product.stockStatus === "ready-to-ship"
               ? "https://schema.org/InStock"
               : "https://schema.org/PreOrder",
-        },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: product.review.rating,
-          reviewCount: 1,
-        },
-        review: {
-          "@type": "Review",
-          reviewBody: product.review.quote,
-          author: {
-            "@type": "Person",
-            name: product.review.name,
-          },
-          reviewRating: {
-            "@type": "Rating",
-            ratingValue: product.review.rating,
-          },
         },
       }
     : undefined;
@@ -103,390 +75,342 @@ const ProductDetailPage = () => {
 
   if (!product) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-6">
-        <div className="text-center">
-          <h1 className="font-serif text-3xl text-foreground">Product not found</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            The handmade piece you were looking for is not in the current collection.
-          </p>
-          <Link
-            to="/shop-crochet"
-            className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
-          >
-            Back to the collection
-          </Link>
-        </div>
+      <div className="page-max page-x py-32 text-center">
+        <p className="hand text-[28px] text-madder">oh no…</p>
+        <h1 className="mt-1 text-[48px] md:text-[64px]">
+          This piece has <em>flown off</em>
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-[17px]">
+          It is not in the current collection. Have a look at what is, or ask
+          the maker to make it again.
+        </p>
+        <Link to="/shop-crochet" className="btn-stitch mt-8">
+          Back to the shop
+        </Link>
       </div>
     );
   }
 
-  const activeImage = product.images[activeImageIndex] ?? product.images[0];
-  const relatedProducts = getRelatedProducts(product);
+  const relatedProducts = getRelatedProducts(product, 4);
   const hasSizeOptions = product.sizes.length > 0;
-  const rating = getAverageRating(product);
-  const deliveryEstimate = getDeliveryEstimate(product);
+  const delivery = getDeliveryEstimate(product);
   const saved = isFavorite(product.id);
-  const upiPaymentUrl = buildUpiPaymentUrl(product.priceInr * quantity, product.name);
-  const whatsappUrl = buildWhatsAppUrl(
-    `Hi Hunar Birds! I would like to order ${quantity} x ${product.name} for ${formatPrice(product.priceInr)} each${
-      selectedSize ? ` in size ${selectedSize}` : ""
-    }${selectedColor ? ` in ${selectedColor}` : ""}. Please guide me on the next step.`,
-  );
-  const paymentHelpUrl = buildWhatsAppUrl(
-    `Hi Hunar Birds! Please share the Razorpay or UPI payment link for ${quantity} x ${product.name}.`,
-  );
+  const needsSize = hasSizeOptions && !selectedSize;
+
+  const orderMessage = `Hi Hunar Birds! I would like to order ${quantity} x ${product.name} (${formatPrice(
+    product.priceInr,
+  )} each)${selectedSize ? `, size ${selectedSize}` : ""}${
+    selectedColor ? `, colour ${selectedColor}` : ""
+  }. ${buildAbsoluteUrl(`/product/${product.id}`)}`;
+  const whatsappUrl = buildWhatsAppUrl(orderMessage);
+
+  const addToBag = () =>
+    addToInquiryBag({
+      productId: product.id,
+      quantity,
+      size: selectedSize || undefined,
+      color: selectedColor || undefined,
+    });
+
+  const makerNotes = [
+    {
+      title: product.stockStatus === "ready-to-ship" ? "Ready now" : `Made for you in ${product.leadTime}`,
+      copy: product.stockStatus === "made-to-order" ? "Started once your size and colours are agreed" : delivery.dispatch,
+    },
+    { title: "Tracked shipping across India", copy: delivery.delivery },
+    { title: "Can be customised", copy: product.customizationNote },
+  ];
+
+  const accordionItem = "border-b-0";
+  const accordionTrigger =
+    "py-5 text-left font-serif text-[20px] font-normal soft-serif hover:text-madder hover:no-underline";
+  const accordionContent = "space-y-1 text-[16px] leading-relaxed text-ink/85";
 
   return (
-    <div className="min-h-screen bg-background px-6 py-10 md:px-10 md:py-14">
-      <div className="mx-auto max-w-7xl space-y-12">
-        <nav className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-          <Link to="/" className="transition hover:text-foreground">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <Link to="/shop-crochet" className="transition hover:text-foreground">
-            Crochet
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">{product.name}</span>
-        </nav>
+    <div className="pb-24 md:pb-32">
+      <nav aria-label="Breadcrumb" className="page-max page-x py-5 text-[14px] text-ink/70">
+        <Link to="/shop-crochet" className="hover:text-madder">Shop</Link>
+        <CrochetFlower className="mx-2 inline-block h-3.5 w-3.5 -translate-y-px text-madder/70" />
+        <Link to={`/shop-crochet?category=${product.category}`} className="hover:text-madder">
+          {categoryLabels[product.category]}
+        </Link>
+        <CrochetFlower className="mx-2 inline-block h-3.5 w-3.5 -translate-y-px text-madder/70" />
+        <span className="text-ink">{product.name}</span>
+      </nav>
 
-        <section className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="grid gap-4 md:grid-cols-[90px_1fr]">
-            <div className="order-2 flex gap-3 md:order-1 md:flex-col">
+      <section className="page-max page-x grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+        {/* Gallery */}
+        <div className="lg:sticky lg:top-[108px] lg:self-start">
+          <div className="relative lg:hidden">
+            <div
+              onScroll={(event) => {
+                const node = event.currentTarget;
+                setActiveImageIndex(Math.round(node.scrollLeft / node.clientWidth));
+              }}
+              className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[20px]"
+            >
+              {product.images.map((image, index) => (
+                <img
+                  key={image}
+                  src={image}
+                  alt={getProductImageAlt(product, index)}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  className="aspect-[4/5] w-full shrink-0 snap-center rounded-[20px] bg-paper-deep object-cover"
+                />
+              ))}
+            </div>
+            {product.bestSeller && (
+              <span className="sticker pointer-events-none absolute left-3 top-3 -rotate-6 bg-rose">bestseller!</span>
+            )}
+          </div>
+          {product.images.length > 1 && (
+            <div aria-hidden="true" className="mt-4 flex justify-center gap-1.5 lg:hidden">
+              {product.images.map((image, index) => (
+                <span
+                  key={image}
+                  className={cn(
+                    "h-2 rounded-full transition-all",
+                    index === activeImageIndex ? "w-6 bg-madder" : "w-2 bg-ink/25",
+                  )}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="hidden gap-4 lg:grid lg:grid-cols-[84px_1fr]">
+            <div className="flex flex-col gap-3">
               {product.images.map((image, index) => (
                 <button
                   key={image}
                   type="button"
                   onClick={() => setActiveImageIndex(index)}
-                  className={`overflow-hidden rounded-2xl border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                    activeImageIndex === index
-                      ? "border-black"
-                      : "border-border hover:border-black/40"
-                  }`}
-                  aria-label={`Show image ${index + 1} for ${product.name}`}
+                  aria-label={`Show photo ${index + 1}`}
+                  aria-pressed={activeImageIndex === index}
+                  className={cn(
+                    "overflow-hidden rounded-[14px] bg-paper-deep outline-dashed outline-[1.5px] outline-offset-[3px] transition-[outline-color]",
+                    activeImageIndex === index ? "outline-madder" : "outline-transparent hover:outline-ink/40",
+                  )}
                 >
-                  <img
-                    src={image}
-                    alt={getProductImageAlt(product, index)}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-24 w-20 object-cover"
-                  />
+                  <img src={image} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                 </button>
               ))}
             </div>
-
-            <div className="order-1 overflow-hidden rounded-[2rem] border border-border bg-white shadow-sm md:order-2">
+            <div className="relative aspect-square overflow-hidden rounded-[24px] bg-paper-deep">
               <img
-                src={activeImage}
+                key={activeImageIndex}
+                src={product.images[activeImageIndex] ?? product.images[0]}
                 alt={getProductImageAlt(product, activeImageIndex)}
-                className="h-full max-h-[720px] w-full object-cover"
-                loading="eager"
-                decoding="async"
+                className="h-full w-full animate-in fade-in object-cover duration-500"
               />
-            </div>
-          </div>
-
-          <div className="space-y-8">
-            <div className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm md:p-8">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-secondary px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-secondary-foreground">
-                  {categoryLabels[product.category]}
+              {product.bestSeller && (
+                <span className="sticker pointer-events-none absolute left-4 top-4 -rotate-6 bg-rose text-[22px]">
+                  bestseller!
                 </span>
-                <span className={cn("rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.22em]", getStockBadgeTone(product.stockStatus))}>
-                  {stockStatusLabels[product.stockStatus]}
-                </span>
-                {product.bestSeller && (
-                  <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-primary">
-                    Best seller
-                  </span>
-                )}
-              </div>
-
-              <h1 className="mt-5 font-serif text-4xl text-foreground">
-                {product.name}
-              </h1>
-              <p className="mt-3 text-lg font-semibold text-foreground">
-                {formatPrice(product.priceInr)}
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-2">
-                  <Star className="h-4 w-4 fill-primary text-primary" />
-                  {rating.toFixed(1)}
-                </span>
-                <span>
-                  {product.review.name}, {product.review.location}
-                </span>
-                <span>{product.collection}</span>
-              </div>
-
-              <p className="mt-6 text-sm leading-7 text-muted-foreground md:text-base">
-                {product.description}
-              </p>
-
-              {hasSizeOptions && (
-                <div className="mt-8 space-y-3">
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                    Select size
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    {product.sizes.map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setSelectedSize(size)}
-                        className={`rounded-full border px-4 py-2 text-sm transition ${
-                          selectedSize === size
-                            ? "border-black bg-black text-white"
-                            : "border-border bg-background text-foreground hover:border-black"
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               )}
-
-              <div className="mt-8 space-y-3">
-                <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Color preference
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  {product.colorOptions.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => setSelectedColor(color)}
-                      className={`rounded-full border px-4 py-2 text-sm transition ${
-                        selectedColor === color
-                          ? "border-black bg-black text-white"
-                          : "border-border bg-background text-foreground hover:border-black"
-                      }`}
-                    >
-                      {color}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-end gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="product-quantity" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                    Quantity
-                  </label>
-                  <input
-                    id="product-quantity"
-                    type="number"
-                    min="1"
-                    max="20"
-                    value={quantity}
-                    onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
-                    className="h-11 w-24 rounded-full border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => toggleFavorite(product.id)}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium text-foreground transition hover:border-black hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <Heart className={cn("h-4 w-4", saved && "fill-current text-primary")} />
-                  {saved ? "Saved" : "Save favorite"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    addToInquiryBag({
-                      productId: product.id,
-                      quantity,
-                      size: selectedSize || undefined,
-                      color: selectedColor || undefined,
-                    })
-                  }
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-black px-5 text-sm font-medium text-foreground transition hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <ShoppingBag className="h-4 w-4" />
-                  Add to inquiry bag
-                </button>
-              </div>
-
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-[1.5rem] bg-secondary/60 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <Clock3 className="h-4 w-4" />
-                    Lead time
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {product.leadTime}
-                  </p>
-                </div>
-                <div className="rounded-[1.5rem] bg-secondary/60 p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <Truck className="h-4 w-4" />
-                    {deliveryEstimate.label}
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {deliveryEstimate.dispatch}. {deliveryEstimate.delivery}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-full bg-black px-6 py-4 text-center text-sm font-medium uppercase tracking-[0.22em] text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  Order via WhatsApp
-                </a>
-                <a
-                  href={siteConfig.razorpayPaymentLink || upiPaymentUrl || paymentHelpUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-black px-6 py-4 text-center text-sm font-medium uppercase tracking-[0.18em] text-foreground transition hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <CreditCard className="h-4 w-4" />
-                  Pay link
-                </a>
-              </div>
-
-              <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                {siteConfig.consultationNote}
-              </p>
-            </div>
-
-            <div className="grid gap-5 md:grid-cols-2">
-              <section className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm">
-                <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <Ruler className="h-4 w-4" />
-                  Measurements and fit
-                </div>
-                <div className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground">
-                  {(hasSizeOptions ? product.sizes : product.dimensions).map((entry) => (
-                    <p key={entry}>{entry}</p>
-                  ))}
-                </div>
-                <Link
-                  to="/size-guide"
-                  className="mt-4 inline-flex text-sm font-medium text-primary transition hover:underline"
-                >
-                  View the size guide
-                </Link>
-              </section>
-
-              <section className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm">
-                <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <Palette className="h-4 w-4" />
-                  Colors and payment
-                </div>
-                <div className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground">
-                  <p>{product.colorOptions.join(", ")}</p>
-                  <p>{siteConfig.securePaymentNote}</p>
-                </div>
-                <Link
-                  to="/inquiry-bag"
-                  className="mt-4 inline-flex text-sm font-medium text-primary transition hover:underline"
-                >
-                  Open inquiry bag
-                </Link>
-              </section>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_0.9fr_0.9fr]">
-          <div className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm md:p-8">
-            <h2 className="font-serif text-2xl text-foreground">Materials and care</h2>
-            <div className="mt-5 grid gap-6 md:grid-cols-2">
-              <div>
-                <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Materials
-                </p>
-                <div className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
-                  {product.materials.map((item) => (
-                    <p key={item}>{item}</p>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Care instructions
-                </p>
-                <div className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
-                  {product.care.map((item) => (
-                    <p key={item}>{item}</p>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm">
-            <h2 className="font-serif text-2xl text-foreground">Customization</h2>
-            <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              {product.customizationNote}
-            </p>
-            <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              Best for: {product.suitableFor}
-            </p>
-          </div>
-
-          <div className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <ShieldCheck className="h-4 w-4" />
-              Buyer confidence
-            </div>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
-              <p>{siteConfig.securePaymentNote}</p>
-              <p>{siteConfig.shippingNote}</p>
-              <p>{siteConfig.returnPolicyNote}</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm md:p-8">
-          <p className="text-xs uppercase tracking-[0.32em] text-muted-foreground">
-            Customer note
+        {/* Buy box */}
+        <div className="lg:sticky lg:top-[108px] lg:self-start">
+          <p className="hand text-[24px] text-madder">
+            handmade {categoryLabels[product.category].toLowerCase()}
           </p>
-          <blockquote className="mt-4 font-serif text-2xl leading-relaxed text-foreground">
-            &quot;{product.review.quote}&quot;
-          </blockquote>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {product.review.name} from {product.review.location}
-          </p>
-        </section>
+          <h1 className="mt-1 text-[42px] md:text-[56px]">{product.name}</h1>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <PriceTag rotate={-4} className="text-[28px]">
+              {formatPrice(product.priceInr)}
+            </PriceTag>
+            <span
+              className={cn(
+                "sticker rotate-2",
+                product.stockStatus === "ready-to-ship" ? "bg-turmeric" : "bg-paper-deep",
+              )}
+            >
+              {stockStatusLabels[product.stockStatus].toLowerCase()}
+            </span>
+          </div>
 
-        <section className="space-y-6">
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <p className="mt-6 max-w-[60ch] text-[17px] leading-relaxed">{product.description}</p>
+
+          {hasSizeOptions && (
+            <fieldset className="mt-8">
+              <div className="flex items-baseline justify-between">
+                <legend className="text-[16px] font-semibold">
+                  Size
+                  {selectedSize && <span className="hand ml-2 text-[22px] font-normal text-madder">{selectedSize}</span>}
+                </legend>
+                <Link to="/size-guide" className="link-underline text-[15px]">
+                  Size guide
+                </Link>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={selectedSize === size}
+                    onClick={() => setSelectedSize(size)}
+                    className="pill min-w-[3.25rem]"
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {product.colorOptions.length > 0 && (
+            <fieldset className="mt-6">
+              <legend className="text-[16px] font-semibold">
+                Colour
+                {selectedColor && <span className="hand ml-2 text-[22px] font-normal text-madder">{selectedColor}</span>}
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.colorOptions.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    aria-pressed={selectedColor === color}
+                    onClick={() => setSelectedColor(color)}
+                    className="pill"
+                  >
+                    {color}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <div className="mt-8 flex gap-2">
+            <div className="flex h-12 items-center rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light">
+              <button
+                type="button"
+                aria-label="One fewer"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="grid h-full w-11 place-items-center rounded-l-full hover:text-madder"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <span aria-live="polite" className="w-7 text-center text-[17px] font-semibold">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                aria-label="One more"
+                onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                className="grid h-full w-11 place-items-center rounded-r-full hover:text-madder"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            <button type="button" onClick={addToBag} className="btn-outline-stitch flex-1 px-4">
+              Add to bag
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleFavorite(product.id)}
+              aria-pressed={saved}
+              aria-label={saved ? "Remove from saved" : "Save for later"}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light transition-colors hover:border-ink hover:text-madder"
+            >
+              <Heart className={cn("h-5 w-5", saved && "fill-madder text-madder")} strokeWidth={1.7} />
+            </button>
+          </div>
+
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-stitch mt-3 w-full">
+            <MessageCircle className="h-5 w-5" /> Order on WhatsApp
+          </a>
+          <p className="mt-3 text-[15px] text-ink/75">
+            {needsSize
+              ? "Not sure of your size? Choose Custom fit and we will take your measurements in the chat."
+              : "Your order opens as a WhatsApp chat with these details filled in. Nothing is charged until you confirm."}
+          </p>
+
+          <div className="notebook relative mt-10 rounded-[6px] pb-[18px] pl-[64px] pr-6 pt-[36px]">
+            <Tape className="-top-3 right-8 rotate-3" tone="turmeric" />
+            <p className="hand text-[28px] text-madder" style={{ lineHeight: "36px" }}>
+              maker&rsquo;s notes
+            </p>
+            <ul>
+              {makerNotes.map((note) => (
+                <li key={note.title} className="relative mt-[36px]">
+                  <HandTick className="absolute -left-[46px] top-[4px] h-7 w-7 text-madder" />
+                  <span className="block text-[16px] font-semibold" style={{ lineHeight: "36px" }}>
+                    {note.title}
+                  </span>
+                  <span className="block text-[15px] text-ink/80" style={{ lineHeight: "36px" }}>
+                    {note.copy}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <Accordion type="multiple" className="mt-6">
+            <AccordionItem value="materials" className={accordionItem}>
+              <AccordionTrigger className={accordionTrigger}>Materials and care</AccordionTrigger>
+              <AccordionContent className={accordionContent}>
+                {product.materials.map((item) => (
+                  <p key={item}>{item}</p>
+                ))}
+                <p className="hand pt-3 text-[22px] text-madder">care</p>
+                {product.care.map((item) => (
+                  <p key={item}>{item}</p>
+                ))}
+              </AccordionContent>
+              <div className="stitch-x text-madder/40" aria-hidden="true" />
+            </AccordionItem>
+            <AccordionItem value="fit" className={accordionItem}>
+              <AccordionTrigger className={accordionTrigger}>
+                {hasSizeOptions ? "Size and fit" : "Dimensions"}
+              </AccordionTrigger>
+              <AccordionContent className={accordionContent}>
+                {product.dimensions.map((entry) => (
+                  <p key={entry}>{entry}</p>
+                ))}
+                <p className="pt-2">Good for: {product.suitableFor}</p>
+              </AccordionContent>
+              <div className="stitch-x text-madder/40" aria-hidden="true" />
+            </AccordionItem>
+            <AccordionItem value="policy" className={accordionItem}>
+              <AccordionTrigger className={accordionTrigger}>Payment, delivery and returns</AccordionTrigger>
+              <AccordionContent className={cn(accordionContent, "space-y-2")}>
+                <p>{siteConfig.securePaymentNote}</p>
+                <p>{siteConfig.shippingNote}</p>
+                <p>{siteConfig.returnPolicyNote}</p>
+                <Link to="/shipping-returns" className="link-underline inline-block font-semibold">
+                  Full shipping and returns
+                </Link>
+              </AccordionContent>
+              <div className="stitch-x text-madder/40" aria-hidden="true" />
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
+
+      {relatedProducts.length > 0 && (
+        <section className="page-max page-x pt-24 md:pt-32">
+          <div className="flex items-end justify-between gap-6">
             <div>
-              <p className="text-xs uppercase tracking-[0.32em] text-muted-foreground">
-                You may also like
-              </p>
-              <h2 className="mt-2 font-serif text-3xl text-foreground">
-                Related handmade pieces
+              <p className="hand text-[26px] text-madder">made by the same hands</p>
+              <h2 className="mt-1 text-[40px] md:text-[56px]">
+                You may also <em>like</em>
               </h2>
             </div>
-            <Link
-              to="/shop-crochet"
-              className="text-sm font-medium text-primary transition hover:underline"
-            >
-              Back to the full collection
+            <Link to="/shop-crochet" className="link-underline hidden shrink-0 text-[16px] md:inline">
+              See everything
             </Link>
           </div>
-
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {relatedProducts.map((item) => (
-              <ProductCard key={item.id} product={item} />
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
+            {relatedProducts.map((item, index) => (
+              <Reveal key={item.id} delay={index * 0.07}>
+                <ProductCard product={item} />
+              </Reveal>
             ))}
           </div>
         </section>
-      </div>
+      )}
     </div>
   );
 };

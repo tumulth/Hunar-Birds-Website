@@ -20,7 +20,7 @@ const JournalPostPage = () => {
           <h1 className="font-serif text-3xl text-foreground">Post not found</h1>
           <Link
             to="/journal"
-            className="mt-6 inline-flex rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition hover:bg-primary"
+            className="btn-stitch mt-6"
           >
             Back to journal
           </Link>
@@ -36,18 +36,18 @@ const JournalPostPage = () => {
       <div className="mx-auto max-w-4xl">
         <Link
           to="/journal"
-          className="text-sm font-medium text-primary transition hover:underline"
+          className="text-[15px] font-medium text-primary transition hover:underline"
         >
           Back to journal
         </Link>
         <header className="mt-8">
-          <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-            {post.category} - {post.readTime}
+          <p className="hand text-[26px] text-madder">
+            {post.category} · {post.readTime}
           </p>
           <h1 className="mt-4 font-serif text-4xl text-foreground md:text-6xl">
             {post.title}
           </h1>
-          <p className="mt-5 text-sm leading-7 text-muted-foreground md:text-lg">
+          <p className="mt-5 text-[15px] leading-7 text-muted-foreground md:text-lg">
             {post.excerpt}
           </p>
         </header>
@@ -55,18 +55,18 @@ const JournalPostPage = () => {
         <img
           src={post.image}
           alt={post.title}
-          className="mt-10 max-h-[520px] w-full rounded-[2rem] object-cover shadow-sm"
+          className="mt-10 max-h-[520px] w-full object-cover"
           loading="eager"
           decoding="async"
         />
 
-        <div className="mt-10 space-y-8 rounded-[2rem] border border-border bg-white/90 p-8 shadow-sm md:p-10">
+        <div className="mt-10 space-y-8 rounded-[20px] bg-paper-light p-8 md:p-10">
           {post.sections.map((section) => (
             <section key={section.heading}>
               <h2 className="font-serif text-3xl text-foreground">
                 {section.heading}
               </h2>
-              <p className="mt-4 text-sm leading-8 text-muted-foreground md:text-base">
+              <p className="mt-4 text-[15px] leading-8 text-muted-foreground md:text-base">
                 {section.body}
               </p>
             </section>
@@ -83,9 +83,9 @@ const JournalPostPage = () => {
                 <Link
                   key={relatedPost.slug}
                   to={`/journal/${relatedPost.slug}`}
-                  className="rounded-[1.5rem] border border-border bg-white/90 p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  className="rounded-[20px] bg-paper-light p-5 transition"
                 >
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <p className="hand text-[21px] text-madder">
                     {relatedPost.category}
                   </p>
                   <h3 className="mt-3 font-serif text-2xl text-foreground">

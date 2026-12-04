@@ -1,19 +1,8 @@
 import { Link } from "react-router-dom";
-
-import { ArrowRight, Clock3, Heart, ShoppingBag } from "lucide-react";
-
+import { Heart, Plus } from "lucide-react";
 import { useShopActions } from "@/context/ShopActionsContext";
-
-import {
-  categoryLabels,
-  formatPrice,
-  getProductImageAlt,
-  stockStatusLabels,
-  type Product,
-} from "@/data/products";
-
-import { getStockBadgeTone, getStockSummary } from "@/lib/delivery";
-
+import { formatPrice, getProductImageAlt, type Product } from "@/data/products";
+import { PriceTag } from "@/components/craft";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
@@ -22,159 +11,93 @@ interface ProductCardProps {
   className?: string;
 }
 
-const ProductCard = ({
-  product,
-  priority = false,
-  className,
-}: ProductCardProps) => {
+function makingNote(product: Product) {
+  if (product.stockStatus === "ready-to-ship") return "ready to ship";
+  if (product.stockStatus === "limited-ready") return `a few ready, or made in ${product.leadTime}`;
+  return `made for you in ${product.leadTime}`;
+}
+
+const ProductCard = ({ product, priority = false, className }: ProductCardProps) => {
   const hasHoverImage = product.images.length > 1;
-
-  const {
-    addToInquiryBag,
-    isFavorite,
-    toggleFavorite,
-  } = useShopActions();
-
+  const { addToInquiryBag, isFavorite, toggleFavorite } = useShopActions();
   const saved = isFavorite(product.id);
 
   return (
-    <Link
-      to={`/product/${product.id}`}
-      aria-label={`View details for ${product.name}`}
-      className={cn(
-        "group block rounded-[1.5rem] border border-border/80 bg-white/95 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-        className,
-      )}
-    >
-      <article className="h-full">
-        <div className="relative overflow-hidden rounded-[1.1rem] bg-secondary">
-          <img
-            src={product.images[0]}
-            alt={getProductImageAlt(product, 0)}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            className={cn(
-              "h-[250px] w-full object-cover transition duration-500 md:h-[320px]",
-              hasHoverImage && "group-hover:opacity-0",
-            )}
-          />
-
-          {hasHoverImage && (
+    <article className={cn("group relative", className)}>
+      <div className="relative">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-paper-deep">
+          <Link
+            to={`/product/${product.id}`}
+            aria-label={`${product.name}, ${formatPrice(product.priceInr)}`}
+            className="absolute inset-0 block"
+          >
             <img
-              src={product.images[1]}
-              alt={getProductImageAlt(product, 1)}
-              loading="lazy"
+              src={product.images[0]}
+              alt={getProductImageAlt(product, 0)}
+              loading={priority ? "eager" : "lazy"}
               decoding="async"
-              className="absolute inset-0 h-[250px] w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100 md:h-[320px]"
-            />
-          )}
-
-          <div className="absolute left-3 top-3 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-2">
-            {product.bestSeller && (
-              <span className="rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground">
-                Best seller
-              </span>
-            )}
-
-            <span
               className={cn(
-                "rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em]",
-                getStockBadgeTone(product.stockStatus),
+                "absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]",
+                hasHoverImage && "md:group-hover:opacity-0",
               )}
-            >
-              {stockStatusLabels[product.stockStatus]}
-            </span>
+            />
+            {hasHoverImage && (
+              <img
+                src={product.images[1]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100 md:block"
+              />
+            )}
+          </Link>
+
+          <div className="pointer-events-none absolute left-2.5 top-3 flex flex-col items-start gap-1.5">
+            {product.bestSeller && (
+              <span className="sticker -rotate-6 bg-rose">bestseller!</span>
+            )}
+            {product.stockStatus === "ready-to-ship" && (
+              <span className="sticker rotate-3 bg-turmeric">ready to ship</span>
+            )}
           </div>
 
           <button
             type="button"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              toggleFavorite(product.id);
-            }}
-            aria-label={
-              saved
-                ? `Remove ${product.name} from wishlist`
-                : `Save ${product.name} to wishlist`
-            }
-            className={cn(
-              "absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-foreground shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              saved && "text-primary",
-            )}
+            onClick={() => toggleFavorite(product.id)}
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
+            className="absolute right-1.5 top-1.5 grid h-11 w-11 place-items-center text-ink"
           >
-            <Heart className={cn("h-4 w-4", saved && "fill-primary")} />
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-paper-light/95 transition-transform group-hover:scale-105 active:scale-90">
+              <Heart className={cn("h-[18px] w-[18px]", saved && "fill-madder text-madder")} strokeWidth={1.8} />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => addToInquiryBag({ productId: product.id, quantity: 1 })}
+            aria-label={`Add ${product.name} to bag`}
+            className="absolute bottom-2 right-2 flex h-11 min-w-[2.75rem] items-center justify-center gap-1.5 rounded-full bg-indigo px-3 text-[15px] font-semibold text-[hsl(var(--paper-light))] outline-dashed outline-[1.5px] -outline-offset-[5px] outline-white/40 transition-[transform,background-color] hover:bg-[hsl(225_40%_22%)] active:scale-95"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.4} />
+            <span className="hidden pr-1 md:group-hover:inline">add</span>
           </button>
         </div>
 
-        <div className="space-y-4 px-1 pb-1 pt-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
-                {categoryLabels[product.category]}
-              </p>
+        <PriceTag rotate={-5} className="absolute -bottom-3 left-3 text-[22px] transition-transform duration-300 group-hover:-rotate-2">
+          {formatPrice(product.priceInr)}
+        </PriceTag>
+      </div>
 
-              <h3 className="mt-2 font-serif text-xl leading-tight text-foreground">
-                {product.name}
-              </h3>
-            </div>
-
-            <p className="shrink-0 text-base font-semibold text-foreground">
-              {formatPrice(product.priceInr)}
-            </p>
-          </div>
-
-          <p className="text-sm leading-6 text-muted-foreground">
-            {product.shortDescription}
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            {product.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-secondary px-3 py-1 text-[11px] text-secondary-foreground"
-              >
-                {tag.replace("-", " ")}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-end gap-2 border-t border-border/70 pt-4 text-sm text-muted-foreground">
-            <Clock3 className="h-4 w-4" />
-            <span>{product.leadTime}</span>
-          </div>
-
-          <p className="text-xs leading-5 text-muted-foreground">
-            {getStockSummary(product)}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-foreground">
-            <button
-              type="button"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-
-                addToInquiryBag({
-                  productId: product.id,
-                  quantity: 1,
-                });
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs uppercase tracking-[0.18em] transition hover:border-black hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              Add inquiry
-            </button>
-
-            <span className="inline-flex items-center gap-2 text-primary">
-              View details
-
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </span>
-          </div>
-        </div>
-      </article>
-    </Link>
+      <div className="px-1 pt-6">
+        <h3 className="text-[20px] leading-[1.15]">
+          <Link to={`/product/${product.id}`} className="decoration-madder decoration-wavy decoration-1 underline-offset-4 hover:underline">
+            {product.name}
+          </Link>
+        </h3>
+        <p className="hand mt-1 text-[20px] text-madder">{makingNote(product)}</p>
+      </div>
+    </article>
   );
 };
 

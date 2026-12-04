@@ -1,143 +1,116 @@
 import { Link } from "react-router-dom";
 import { buildWhatsAppUrl, siteConfig } from "@/data/site";
+import { FlyingBirds, Scallop } from "@/components/craft";
+
+const columns = [
+  {
+    title: "Shop",
+    links: [
+      { label: "All crochet", to: "/shop-crochet" },
+      { label: "Wearables", to: "/shop-crochet?category=wearables" },
+      { label: "Accessories", to: "/shop-crochet?category=accessories" },
+      { label: "Home decor", to: "/shop-crochet?category=home" },
+      { label: "Original art", to: "/art-gallery" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { label: "Shipping and returns", to: "/shipping-returns" },
+      { label: "Size guide", to: "/size-guide" },
+      { label: "Track an order", to: "/order-tracking" },
+      { label: "Contact us", to: "/contact" },
+    ],
+  },
+  {
+    title: "Hunar Birds",
+    links: [
+      { label: "Our story", to: "/about" },
+      { label: "Journal", to: "/journal" },
+      { label: "Saved pieces", to: "/wishlist" },
+    ],
+  },
+];
 
 const SiteFooter = () => (
-  <footer className="bg-foreground py-16 text-primary-foreground">
-    <div className="container mx-auto px-4">
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
-        <div className="md:col-span-1">
-          <h3 className="mb-4 font-serif text-2xl font-bold">
-            Hunar <span className="text-terracotta-light">Birds</span>
-          </h3>
-          <p className="text-sm leading-relaxed opacity-70">
-            Where skilled hands meet soulful art. Every piece tells a story of
-            craftsmanship, care, and slow handmade beauty.
-          </p>
-        </div>
-
-        <div>
-          <h4 className="mb-4 font-sans text-xs uppercase tracking-widest opacity-50">
-            Shop
-          </h4>
-          <ul className="space-y-2 text-sm opacity-70">
-            <li>
-              <Link to="/shop-crochet" className="transition-opacity hover:opacity-100">
-                Crochet Wearables
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop-crochet" className="transition-opacity hover:opacity-100">
-                Accessories
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop-crochet" className="transition-opacity hover:opacity-100">
-                Home Decor
-              </Link>
-            </li>
-            <li>
-              <Link to="/art-gallery" className="transition-opacity hover:opacity-100">
-                Art Gallery
-              </Link>
-            </li>
-            <li>
-              <Link to="/wishlist" className="transition-opacity hover:opacity-100">
-                Wishlist
-              </Link>
-            </li>
-            <li>
-              <Link to="/inquiry-bag" className="transition-opacity hover:opacity-100">
-                Inquiry Bag
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-4 font-sans text-xs uppercase tracking-widest opacity-50">
-            Help
-          </h4>
-          <ul className="space-y-2 text-sm opacity-70">
-            <li>
-              <Link to="/contact" className="transition-opacity hover:opacity-100">
-                Contact Us
-              </Link>
-            </li>
-            <li>
-              <Link to="/about" className="transition-opacity hover:opacity-100">
-                About Hunar Birds
-              </Link>
-            </li>
-            <li>
-              <Link to="/shipping-returns" className="transition-opacity hover:opacity-100">
-                Shipping & Returns
-              </Link>
-            </li>
-            <li>
-              <Link to="/size-guide" className="transition-opacity hover:opacity-100">
-                Size Guide
-              </Link>
-            </li>
-            <li>
-              <Link to="/order-tracking" className="transition-opacity hover:opacity-100">
-                Order Tracking
-              </Link>
-            </li>
-            <li>
-              <Link to="/testimonials" className="transition-opacity hover:opacity-100">
-                Reviews
-              </Link>
-            </li>
-            <li>
-              <Link to="/journal" className="transition-opacity hover:opacity-100">
-                Journal
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-4 font-sans text-xs uppercase tracking-widest opacity-50">
-            Connect
-          </h4>
-          <ul className="space-y-2 text-sm opacity-70">
-            <li>
+  <footer className="mt-auto">
+    <Scallop color="hsl(var(--indigo))" side="up" />
+    <div className="bg-indigo text-[hsl(var(--paper-light))]">
+      <div className="page-max page-x pb-24 pt-16 md:pt-24">
+        <div className="grid gap-14 lg:grid-cols-[1.15fr_2fr]">
+          <div className="max-w-md">
+            <p className="hand text-[28px] text-turmeric">psst… want something just for you?</p>
+            <p className="mt-2 font-serif text-[38px] leading-[1.08] soft-serif md:text-[48px]">
+              Tell us what you have in <em className="text-rose">mind</em>.
+            </p>
+            <p className="mt-5 text-[17px] leading-relaxed text-white/80">
+              Sizes, colours, gifts and timelines are all settled in one
+              WhatsApp chat before a single stitch is made.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={siteConfig.instagramUrl}
+                href={buildWhatsAppUrl("Hi Hunar Birds! I would love to plan a piece with you.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-100"
+                className="btn-rose"
               >
-                Instagram
+                Chat on WhatsApp
               </a>
-            </li>
-            <li>
-              <a
-                href={buildWhatsAppUrl(
-                  "Hi Hunar Birds! I would love to know more about your handmade pieces.",
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-100"
-              >
-                WhatsApp
-              </a>
-            </li>
-            <li>
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="transition-opacity hover:opacity-100"
+                className="btn border-[1.5px] border-white/50 text-white outline-dashed outline-[1.5px] -outline-offset-[6px] outline-white/30 hover:bg-white hover:text-indigo"
               >
-                {siteConfig.email}
+                Email us
               </a>
-            </li>
-          </ul>
-        </div>
-      </div>
+            </div>
+          </div>
 
-      <div className="mt-12 border-t border-primary-foreground/10 pt-8 text-center text-xs opacity-40">
-        Copyright {new Date().getFullYear()} Hunar Birds. All rights reserved.
-        Handcrafted in India.
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <p className="hand text-[26px] text-turmeric">{column.title}</p>
+                <ul className="mt-3 space-y-3">
+                  {column.links.map((link) => (
+                    <li key={link.label}>
+                      <Link to={link.to} className="text-[16px] text-white/80 transition-colors hover:text-white hover:underline hover:decoration-wavy hover:underline-offset-4">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative mt-20 flex items-end gap-4 md:mt-24">
+          <img
+            src="/hunar-birds-logo.png"
+            alt=""
+            className="h-[13vw] max-h-[160px] w-auto invert mix-blend-screen"
+          />
+          <p
+            aria-hidden="true"
+            className="select-none whitespace-nowrap font-serif text-[13vw] italic leading-[0.82] tracking-[-0.03em] text-rose soft-serif xl:text-[200px]"
+          >
+            Hunar Birds
+          </p>
+          <FlyingBirds className="absolute -top-6 right-[8%] hidden h-10 w-20 text-turmeric md:block" />
+        </div>
+
+        <div className="mt-10 flex flex-col gap-3 text-[15px] text-white/70 md:flex-row md:items-center md:justify-between">
+          <p>
+            © {new Date().getFullYear()} Hunar Birds · made by hand in {siteConfig.country}
+          </p>
+          <div className="flex gap-6">
+            <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              Instagram
+            </a>
+            <a href={buildWhatsAppUrl("Hi Hunar Birds!")} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              WhatsApp {siteConfig.whatsappDisplayNumber}
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </footer>

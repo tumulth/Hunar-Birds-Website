@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ["'Playfair Display'", "Georgia", "serif"],
-        sans: ["'DM Sans'", "system-ui", "sans-serif"],
+        serif: ["Fraunces", "Georgia", "serif"],
+        sans: ["Karla", "system-ui", "sans-serif"],
+        hand: ["Caveat", "cursive"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -69,6 +70,19 @@ export default {
           light: "hsl(var(--sage-light))",
         },
         "warm-brown": "hsl(var(--warm-brown))",
+        ink: "hsl(var(--ink))",
+        paper: "hsl(var(--paper))",
+        "paper-deep": "hsl(var(--paper-deep))",
+        "paper-light": "hsl(var(--paper-light))",
+        kraft: "hsl(var(--kraft))",
+        indigo: "hsl(var(--indigo))",
+        madder: "hsl(var(--madder))",
+        turmeric: "hsl(var(--turmeric))",
+        leaf: "hsl(var(--leaf))",
+        rose: "hsl(var(--rose))",
+        stone: "hsl(var(--paper-deep))",
+        blush: "hsl(var(--rose))",
+        moss: "hsl(var(--indigo))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

@@ -34,13 +34,13 @@ const SizeGuide = () => {
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">
       <div className="mx-auto max-w-4xl space-y-10">
         <div className="space-y-4 text-center">
-          <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-            Helpful before ordering
+          <p className="hand text-[26px] text-madder">
+            before you order
           </p>
-          <h1 className="font-serif text-4xl text-foreground md:text-5xl">
-            Size Guide
+          <h1 className="font-serif text-5xl text-foreground md:text-7xl">
+            Size <em>guide</em>
           </h1>
-          <p className="mx-auto max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
+          <p className="mx-auto max-w-2xl text-[15px] leading-7 text-muted-foreground md:text-base">
             Because many Hunar Birds pieces are handmade to order, a few clear
             measurements can make the final fit dramatically better.
           </p>
@@ -53,17 +53,17 @@ const SizeGuide = () => {
             return (
               <section
                 key={step.title}
-                className="rounded-[1.75rem] border border-border bg-white/90 p-6 shadow-sm md:p-8"
+                className="rounded-[20px] bg-paper-light p-6 md:p-8"
               >
                 <div className="mb-4 flex items-center gap-4">
-                  <div className="rounded-full bg-secondary p-3 text-foreground">
+                  <div className="rounded-full bg-rose p-3 text-foreground">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h2 className="font-serif text-2xl text-foreground">
                     {step.title}
                   </h2>
                 </div>
-                <p className="text-sm leading-7 text-muted-foreground md:text-base">
+                <p className="text-[15px] leading-7 text-muted-foreground md:text-base">
                   {step.copy}
                 </p>
               </section>
@@ -71,11 +71,11 @@ const SizeGuide = () => {
           })}
         </div>
 
-        <div className="rounded-[1.75rem] border border-border bg-secondary/50 p-6 md:p-8">
+        <div className="rounded-[20px] border-[1.5px] border-dashed border-ink/30 bg-paper-deep/60 p-6 md:p-8">
           <h2 className="font-serif text-2xl text-foreground">
             Quick measuring checklist
           </h2>
-          <div className="mt-4 grid gap-3 text-sm leading-7 text-muted-foreground md:text-base">
+          <div className="mt-4 grid gap-3 text-[15px] leading-7 text-muted-foreground md:text-base">
             <p>1. Bust, waist, and hip for tops or skirts</p>
             <p>2. Preferred length from shoulder or waist</p>
             <p>3. Hand circumference for mitts or cuff-style accessories</p>

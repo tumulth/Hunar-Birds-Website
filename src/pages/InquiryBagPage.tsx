@@ -29,7 +29,8 @@ function buildInquiryMessage(lines: ReturnType<typeof useShopActions>["inquiryLi
     "Hi Hunar Birds! I would like to inquire about these pieces:",
     ...productLines,
     "Please confirm availability, final total, delivery timeline, and Razorpay or UPI payment link.",
-  ].join("\n");
+  ].join("
+");
 }
 
 const InquiryBagPage = () => {
@@ -57,14 +58,14 @@ const InquiryBagPage = () => {
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">
       <div className="mx-auto max-w-7xl space-y-10">
-        <section className="rounded-[2rem] border border-border bg-white/90 p-8 shadow-sm md:p-10">
-          <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-            Cart-style inquiry
+        <section className="rounded-[24px] bg-rose p-8 md:p-12">
+          <p className="hand text-[26px] text-madder">
+            the pieces you are thinking about
           </p>
-          <h1 className="mt-3 font-serif text-4xl text-foreground md:text-5xl">
-            Inquiry Bag
+          <h1 className="mt-3 font-serif text-5xl text-foreground md:text-7xl">
+            Your inquiry <em>bag</em>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
+          <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground md:text-base">
             Collect multiple pieces, adjust quantities, then send one clear
             WhatsApp message for availability, final total, and payment link.
           </p>
@@ -79,11 +80,11 @@ const InquiryBagPage = () => {
                 return (
                   <article
                     key={line.key}
-                    className="grid gap-5 rounded-[1.75rem] border border-border bg-white/90 p-4 shadow-sm sm:grid-cols-[140px_1fr]"
+                    className="grid gap-5 rounded-[20px] bg-paper-light p-4 sm:grid-cols-[140px_1fr]"
                   >
                     <Link
                       to={`/product/${line.product.id}`}
-                      className="overflow-hidden rounded-[1.1rem] bg-secondary"
+                      className="overflow-hidden rounded-[14px] bg-paper-deep"
                     >
                       <img
                         src={line.product.images[0]}
@@ -103,14 +104,14 @@ const InquiryBagPage = () => {
                           >
                             {line.product.name}
                           </Link>
-                          <p className="mt-2 text-sm text-muted-foreground">
+                          <p className="mt-2 text-[15px] text-muted-foreground">
                             {formatPrice(line.product.priceInr)} each
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeFromInquiryBag(line.key)}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-destructive hover:text-destructive"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink/30 text-muted-foreground transition hover:border-destructive hover:text-destructive"
                           aria-label={`Remove ${line.product.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -119,22 +120,22 @@ const InquiryBagPage = () => {
 
                       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                         {line.size && (
-                          <span className="rounded-full bg-secondary px-3 py-1">
+                          <span className="rounded-full bg-paper-deep px-3 py-1">
                             Size: {line.size}
                           </span>
                         )}
                         {line.color && (
-                          <span className="rounded-full bg-secondary px-3 py-1">
+                          <span className="rounded-full bg-paper-deep px-3 py-1">
                             Color: {line.color}
                           </span>
                         )}
-                        <span className="rounded-full bg-secondary px-3 py-1">
+                        <span className="rounded-full bg-paper-deep px-3 py-1">
                           {delivery.short}
                         </span>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4">
-                        <div className="inline-flex items-center rounded-full border border-border">
+                        <div className="inline-flex items-center border border-border">
                           <button
                             type="button"
                             onClick={() =>
@@ -145,7 +146,7 @@ const InquiryBagPage = () => {
                           >
                             <Minus className="h-4 w-4" />
                           </button>
-                          <span className="min-w-10 text-center text-sm font-medium">
+                          <span className="min-w-10 text-center text-[15px] font-medium">
                             {line.quantity}
                           </span>
                           <button
@@ -159,7 +160,7 @@ const InquiryBagPage = () => {
                             <Plus className="h-4 w-4" />
                           </button>
                         </div>
-                        <p className="text-sm font-semibold text-foreground">
+                        <p className="text-[15px] font-semibold text-foreground">
                           {formatPrice(line.product.priceInr * line.quantity)}
                         </p>
                       </div>
@@ -169,11 +170,11 @@ const InquiryBagPage = () => {
               })}
             </div>
 
-            <aside className="h-fit rounded-[1.75rem] border border-border bg-white/90 p-6 shadow-sm">
+            <aside className="h-fit rounded-[20px] bg-paper-light p-6">
               <h2 className="font-serif text-2xl text-foreground">
                 Inquiry summary
               </h2>
-              <div className="mt-5 space-y-3 text-sm text-muted-foreground">
+              <div className="mt-5 space-y-3 text-[15px] text-muted-foreground">
                 <div className="flex justify-between gap-4">
                   <span>Pieces</span>
                   <span className="font-medium text-foreground">{inquiryCount}</span>
@@ -185,7 +186,7 @@ const InquiryBagPage = () => {
                   </span>
                 </div>
               </div>
-              <p className="mt-5 text-sm leading-6 text-muted-foreground">
+              <p className="mt-5 text-[15px] leading-6 text-muted-foreground">
                 Final shipping, customization, and payment are confirmed on
                 WhatsApp before work begins.
               </p>
@@ -194,7 +195,7 @@ const InquiryBagPage = () => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex justify-center rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition hover:bg-primary"
+                  className="btn-stitch w-full"
                 >
                   Send inquiry on WhatsApp
                 </a>
@@ -202,7 +203,7 @@ const InquiryBagPage = () => {
                   href={siteConfig.razorpayPaymentLink || upiPaymentUrl || whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-black px-6 py-3 text-sm font-medium text-foreground transition hover:bg-black hover:text-white"
+                  className="btn-outline-stitch w-full gap-2"
                 >
                   <CreditCard className="h-4 w-4" />
                   Razorpay / UPI link
@@ -210,7 +211,7 @@ const InquiryBagPage = () => {
                 <button
                   type="button"
                   onClick={clearInquiryBag}
-                  className="text-sm font-medium text-muted-foreground transition hover:text-destructive"
+                  className="text-[15px] font-medium text-muted-foreground transition hover:text-destructive"
                 >
                   Clear inquiry bag
                 </button>
@@ -218,17 +219,17 @@ const InquiryBagPage = () => {
             </aside>
           </section>
         ) : (
-          <section className="rounded-[2rem] border border-dashed border-border bg-white/90 p-10 text-center shadow-sm">
+          <section className="rounded-[20px] border-[1.5px] border-dashed border-ink/30 bg-paper-light p-10 text-center">
             <h2 className="font-serif text-3xl text-foreground">
               Your inquiry bag is empty
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
+            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-7 text-muted-foreground">
               Add products from the crochet collection and send one combined
               WhatsApp inquiry when you are ready.
             </p>
             <Link
               to="/shop-crochet"
-              className="mt-6 inline-flex rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition hover:bg-primary"
+              className="btn-stitch mt-6"
             >
               Browse crochet
             </Link>

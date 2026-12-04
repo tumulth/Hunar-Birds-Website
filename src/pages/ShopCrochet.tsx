@@ -1,297 +1,265 @@
-import { useState } from "react";
-import { Input } from "@/components/ui/input";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search, X } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import {
   categoryLabels,
   products,
-  shopFilterTags,
   type ProductCategory,
   type ProductStockStatus,
 } from "@/data/products";
+import { buildWhatsAppUrl } from "@/data/site";
+import { FlyingBirds, Scallop, StitchLine, YarnBall } from "@/components/craft";
 import { useSeo } from "@/hooks/useSeo";
+import { cn } from "@/lib/utils";
 
 const sortOptions = [
-  { value: "featured", label: "Featured first" },
-  { value: "newest", label: "Newest arrivals" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
+  { value: "featured", label: "Featured" },
+  { value: "newest", label: "Newest" },
+  { value: "price-asc", label: "Price, low to high" },
+  { value: "price-desc", label: "Price, high to low" },
 ] as const;
+type SortValue = (typeof sortOptions)[number]["value"];
 
-const stockOptions: Array<{ value: "all" | ProductStockStatus; label: string }> = [
+const availabilityOptions: Array<{ value: "all" | ProductStockStatus; label: string }> = [
   { value: "all", label: "Any availability" },
   { value: "ready-to-ship", label: "Ready to ship" },
   { value: "limited-ready", label: "Limited ready stock" },
   { value: "made-to-order", label: "Made to order" },
 ];
 
-const categoryOptions: Array<{ value: "all" | ProductCategory; label: string }> = [
-  { value: "all", label: "All pieces" },
+const categoryTabs: Array<{ value: "all" | ProductCategory; label: string }> = [
+  { value: "all", label: "All" },
   { value: "wearables", label: categoryLabels.wearables },
   { value: "accessories", label: categoryLabels.accessories },
   { value: "home", label: categoryLabels.home },
 ];
 
+const quickFilters = [
+  { value: "custom-fit", label: "Made to measure" },
+  { value: "giftable", label: "Giftable" },
+  { value: "bestseller", label: "Best sellers" },
+] as const;
+
+const categoryIntro: Record<"all" | ProductCategory, string> = {
+  all: "Every piece is crocheted by hand in India. Most can be made in your size and colours.",
+  wearables: "Tops, skirts and baby sets, made to your measurements before they are made at all.",
+  accessories: "Bandanas, headbands and mitts. Small, quick to make, and easy to gift.",
+  home: "Blankets, cushion covers, runners and coasters for slower, softer rooms.",
+};
+
 const ShopCrochet = () => {
-  const [activeCategory, setActiveCategory] = useState<"all" | ProductCategory>("all");
-  const [activeTag, setActiveTag] =
-    useState<(typeof shopFilterTags)[number]["value"]>("all");
-  const [stockFilter, setStockFilter] = useState<"all" | ProductStockStatus>("all");
-  const [sortBy, setSortBy] =
-    useState<(typeof sortOptions)[number]["value"]>("featured");
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+
+  const category = (params.get("category") ?? "all") as "all" | ProductCategory;
+  const availability = (params.get("availability") ?? "all") as "all" | ProductStockStatus;
+  const tag = params.get("tag") ?? "";
+  const sortBy = (params.get("sort") ?? "featured") as SortValue;
+  const query = params.get("q") ?? "";
+
+  const update = (key: string, value: string, fallback = "") => {
+    const next = new URLSearchParams(params);
+    if (!value || value === fallback) next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  };
 
   useSeo({
-    title: "Crochet Collection | Hunar Birds",
+    title:
+      category === "all"
+        ? "Shop handmade crochet | Hunar Birds"
+        : `${categoryLabels[category]} | Handmade crochet | Hunar Birds`,
     description:
-      "Browse handmade crochet wearables, accessories, and home decor from Hunar Birds with search, filters, and custom-order details.",
+      "Shop handmade crochet tops, skirts, baby sets, accessories and home decor from Hunar Birds, made to your measurements in India.",
     pathname: "/shop-crochet",
   });
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const filteredProducts = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    const list = products.filter((product) => {
+      if (category !== "all" && product.category !== category) return false;
+      if (availability !== "all" && product.stockStatus !== availability) return false;
+      if (tag && !product.tags.includes(tag)) return false;
+      if (normalizedQuery) {
+        const text = [
+          product.name,
+          product.shortDescription,
+          product.description,
+          ...product.materials,
+          ...product.tags,
+          ...product.colorOptions,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!text.includes(normalizedQuery)) return false;
+      }
+      return true;
+    });
 
-  let filteredProducts = products.filter((product) => {
-    const matchesCategory =
-      activeCategory === "all" || product.category === activeCategory;
-    const matchesTag =
-      activeTag === "all" || product.tags.includes(activeTag);
-    const matchesStock =
-      stockFilter === "all" || product.stockStatus === stockFilter;
-    const searchableText = [
-      product.name,
-      product.shortDescription,
-      product.description,
-      ...product.materials,
-      ...product.tags,
-      ...product.colorOptions,
-    ]
-      .join(" ")
-      .toLowerCase();
-    const matchesQuery =
-      normalizedQuery.length === 0 || searchableText.includes(normalizedQuery);
-
-    return matchesCategory && matchesTag && matchesStock && matchesQuery;
-  });
-
-  filteredProducts = [...filteredProducts].sort((left, right) => {
-    if (sortBy === "price-asc") {
-      return left.priceInr - right.priceInr;
-    }
-
-    if (sortBy === "price-desc") {
-      return right.priceInr - left.priceInr;
-    }
-
-    if (sortBy === "newest") {
+    return [...list].sort((left, right) => {
+      if (sortBy === "price-asc") return left.priceInr - right.priceInr;
+      if (sortBy === "price-desc") return right.priceInr - left.priceInr;
+      if (sortBy === "newest") return right.sortOrder - left.sortOrder;
+      if (left.featured !== right.featured) return Number(right.featured) - Number(left.featured);
+      if (left.bestSeller !== right.bestSeller) return Number(right.bestSeller) - Number(left.bestSeller);
       return right.sortOrder - left.sortOrder;
-    }
+    });
+  }, [availability, category, query, sortBy, tag]);
 
-    if (left.featured !== right.featured) {
-      return Number(right.featured) - Number(left.featured);
-    }
+  const countFor = (value: "all" | ProductCategory) =>
+    value === "all" ? products.length : products.filter((product) => product.category === value).length;
 
-    if (left.bestSeller !== right.bestSeller) {
-      return Number(right.bestSeller) - Number(left.bestSeller);
-    }
+  const hasFilters = category !== "all" || availability !== "all" || tag || query;
 
-    return right.sortOrder - left.sortOrder;
-  });
-
-  const resetFilters = () => {
-    setActiveCategory("all");
-    setActiveTag("all");
-    setStockFilter("all");
-    setSortBy("featured");
-    setQuery("");
+  const headings: Record<"all" | ProductCategory, { title: string; em: string; note: string }> = {
+    all: { title: "The crochet", em: "shop", note: `${products.length} pieces, every one made by hand` },
+    wearables: { title: "Things to", em: "wear", note: "tops, skirts & baby sets" },
+    accessories: { title: "Little", em: "accessories", note: "bandanas, headbands & mitts" },
+    home: { title: "For your", em: "home", note: "blankets, cushions, runners & coasters" },
   };
+  const heading = headings[category] ?? headings.all;
+  const fieldClass =
+    "h-11 w-full rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light px-4 text-[15px] outline-none transition-colors focus:border-solid focus:border-ink";
+
+  const filterControls = (className: string) => (
+    <div className={cn("grid-cols-2 gap-2 sm:items-center", className)}>
+      <label className="relative col-span-2 sm:w-64">
+        <span className="sr-only">Search the shop</span>
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/60" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => update("q", event.target.value)}
+          placeholder="Search colour, yarn, piece"
+          className={cn(fieldClass, "pl-10")}
+        />
+      </label>
+      <label>
+        <span className="sr-only">Availability</span>
+        <select
+          value={availability}
+          onChange={(event) => update("availability", event.target.value, "all")}
+          className={fieldClass}
+        >
+          {availabilityOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span className="sr-only">Sort by</span>
+        <select
+          value={sortBy}
+          onChange={(event) => update("sort", event.target.value, "featured")}
+          className={fieldClass}
+        >
+          {sortOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              Sort: {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-background px-6 py-16 md:px-10">
-      <div className="mx-auto max-w-7xl space-y-12">
-        <section className="grid gap-8 rounded-[2rem] border border-border bg-white/80 p-8 shadow-sm md:grid-cols-[1.2fr_0.8fr] md:p-10">
-          <div className="space-y-5">
-            <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-              The Weaver&apos;s Nest
-            </p>
-            <h1 className="font-serif text-4xl text-foreground md:text-5xl">
-              Crochet Collection
-            </h1>
-            <p className="max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
-              Handmade wearables, giftable accessories, and home decor pieces
-              designed for people who want something more personal than
-              mass-produced shopping.
-            </p>
+    <div>
+      <section className="relative bg-rose">
+        <div className="page-max page-x relative pb-12 pt-12 md:pb-14 md:pt-16">
+          <p className="hand text-[26px] text-madder">{heading.note}</p>
+          <h1 className="mt-1 text-[52px] md:text-[84px]">
+            {heading.title} <em>{heading.em}</em>
+          </h1>
+          <p className="mt-4 max-w-xl text-[18px] leading-relaxed">{categoryIntro[category] ?? categoryIntro.all}</p>
+          <YarnBall className="absolute bottom-8 right-6 hidden h-24 w-24 rotate-12 text-ink/60 md:block lg:right-16" />
+          <FlyingBirds className="absolute right-40 top-12 hidden h-10 w-20 text-madder/70 md:block" />
+        </div>
+      </section>
+      <Scallop color="hsl(var(--rose))" side="down" />
+
+      <div className="sticky top-[68px] z-30 bg-paper/95 md:top-[84px]">
+        <div className="page-max page-x flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
+          <div role="tablist" aria-label="Categories" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+            {categoryTabs.map((item) => (
+              <button
+                key={item.value}
+                role="tab"
+                type="button"
+                aria-selected={category === item.value}
+                onClick={() => update("category", item.value, "all")}
+                className="pill shrink-0"
+              >
+                {item.label} <span className="hand text-[18px] text-madder">{countFor(item.value)}</span>
+              </button>
+            ))}
           </div>
 
-          <div className="grid gap-4 rounded-[1.5rem] bg-secondary/50 p-5 text-sm text-muted-foreground md:grid-cols-2">
-            <div>
-              <p className="text-3xl font-semibold text-foreground">
-                {products.length}
-              </p>
-              <p className="mt-2 leading-6">Handmade pieces in the current collection</p>
-            </div>
-            <div>
-              <p className="text-3xl font-semibold text-foreground">Custom</p>
-              <p className="mt-2 leading-6">Fit and color requests are supported on many wearable pieces</p>
-            </div>
-            <div>
-              <p className="text-3xl font-semibold text-foreground">India</p>
-              <p className="mt-2 leading-6">Tracked shipping and direct maker support across India</p>
-            </div>
-            <div>
-              <p className="text-3xl font-semibold text-foreground">Slow made</p>
-              <p className="mt-2 leading-6">Every product page now includes care, dimensions, and lead times</p>
-            </div>
-          </div>
-        </section>
+          {filterControls("hidden lg:flex")}
+        </div>
+        <StitchLine className="text-madder/40" />
+      </div>
 
-        <section className="space-y-6 rounded-[2rem] border border-border bg-white/80 p-6 shadow-sm md:p-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.32em] text-muted-foreground">
-                Find your piece
-              </p>
-              <h2 className="mt-2 font-serif text-2xl text-foreground">
-                Search, sort, and filter
-              </h2>
-            </div>
-
-            <div className="w-full md:max-w-sm">
-              <label htmlFor="shop-search" className="sr-only">
-                Search products
-              </label>
-              <Input
-                id="shop-search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by name, material, color, or style"
-                className="h-11 rounded-full bg-background px-5"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-5">
-            <div className="flex flex-wrap gap-3">
-              {categoryOptions.map((filter) => (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() => setActiveCategory(filter.value)}
-                  aria-pressed={activeCategory === filter.value}
-                  className={`rounded-full border px-4 py-2 text-sm transition ${
-                    activeCategory === filter.value
-                      ? "border-black bg-black text-white"
-                      : "border-border bg-background text-muted-foreground hover:border-black hover:text-foreground"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
-              <div className="space-y-2">
-                <label htmlFor="tag-filter" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Curated filter
-                </label>
-                <select
-                  id="tag-filter"
-                  value={activeTag}
-                  onChange={(event) =>
-                    setActiveTag(event.target.value as (typeof shopFilterTags)[number]["value"])
-                  }
-                  className="h-11 w-full rounded-full border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                >
-                  {shopFilterTags.map((tag) => (
-                    <option key={tag.value} value={tag.value}>
-                      {tag.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="stock-filter" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Availability
-                </label>
-                <select
-                  id="stock-filter"
-                  value={stockFilter}
-                  onChange={(event) =>
-                    setStockFilter(event.target.value as "all" | ProductStockStatus)
-                  }
-                  className="h-11 w-full rounded-full border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                >
-                  {stockOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="sort-filter" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Sort by
-                </label>
-                <select
-                  id="sort-filter"
-                  value={sortBy}
-                  onChange={(event) =>
-                    setSortBy(event.target.value as (typeof sortOptions)[number]["value"])
-                  }
-                  className="h-11 w-full rounded-full border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring md:min-w-[220px]"
-                >
-                  {sortOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 border-t border-border/70 pt-5 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
-            <p>
-              Showing <span className="font-semibold text-foreground">{filteredProducts.length}</span> handmade pieces
-            </p>
+      <div className="page-max page-x pb-24 pt-6 md:pb-32 lg:pt-8">
+        {filterControls("mb-5 grid sm:flex lg:hidden")}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="hand mr-1 text-[22px] text-madder">only show:</span>
+          {quickFilters.map((filter) => (
             <button
+              key={filter.value}
               type="button"
-              onClick={resetFilters}
-              className="self-start rounded-full border border-border px-4 py-2 text-foreground transition hover:border-black hover:bg-black hover:text-white"
+              aria-pressed={tag === filter.value}
+              onClick={() => update("tag", tag === filter.value ? "" : filter.value)}
+              className="pill min-h-[2.5rem] text-[14px]"
             >
-              Reset filters
+              {filter.label}
             </button>
-          </div>
-        </section>
-
-        <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {filteredProducts.map((product, index) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              priority={index < 3}
-            />
           ))}
-        </section>
+          <p className="ml-auto text-[15px] text-ink/75">
+            {filteredProducts.length} {filteredProducts.length === 1 ? "piece" : "pieces"}
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => setParams(new URLSearchParams(), { replace: true })}
+                className="ml-3 inline-flex items-center gap-1 font-semibold text-madder underline decoration-wavy underline-offset-4"
+              >
+                <X className="h-3.5 w-3.5" /> clear all
+              </button>
+            )}
+          </p>
+        </div>
 
-        {filteredProducts.length === 0 && (
-          <section className="rounded-[2rem] border border-dashed border-border bg-white/80 p-10 text-center shadow-sm">
-            <h2 className="font-serif text-3xl text-foreground">
-              No products matched that combination
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
-              Try a broader search, switch the availability filter, or reset the
-              category and curated tags to see the full collection again.
+        {filteredProducts.length > 0 ? (
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+            {filteredProducts.map((product, index) => (
+              <ProductCard key={product.id} product={product} priority={index < 4} />
+            ))}
+          </div>
+        ) : (
+          <div className="notebook mx-auto mt-10 max-w-xl rounded-[6px] py-[36px] pl-[64px] pr-8">
+            <p className="hand text-[30px] text-madder" style={{ lineHeight: "36px" }}>
+              hmm, nothing matches that yet
             </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-6 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
-            >
-              Show the full collection
-            </button>
-          </section>
+            <p className="text-[16px]" style={{ lineHeight: "36px" }}>
+              Try fewer filters, or ask the maker. Most pieces can be made in the
+              colour or size you are looking for.
+            </p>
+            <div className="mt-[36px] flex flex-wrap gap-3">
+              <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })} className="btn-stitch">
+                Show everything
+              </button>
+              <a
+                href={buildWhatsAppUrl(`Hi Hunar Birds! I am looking for ${query || "a custom crochet piece"}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-stitch"
+              >
+                Ask on WhatsApp
+              </a>
+            </div>
+          </div>
         )}
       </div>
     </div>

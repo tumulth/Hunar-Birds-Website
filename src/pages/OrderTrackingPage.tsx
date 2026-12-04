@@ -55,22 +55,22 @@ const OrderTrackingPage = () => {
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">
       <div className="mx-auto max-w-5xl space-y-10">
-        <section className="rounded-[2rem] border border-border bg-white/90 p-8 shadow-sm md:p-10">
-          <p className="text-xs uppercase tracking-[0.35em] text-muted-foreground">
-            Order support
+        <section className="rounded-[24px] bg-rose p-8 md:p-12">
+          <p className="hand text-[26px] text-madder">
+            where is my parcel?
           </p>
-          <h1 className="mt-3 font-serif text-4xl text-foreground md:text-5xl">
-            Track your handmade order
+          <h1 className="mt-3 font-serif text-5xl text-foreground md:text-7xl">
+            Track your <em>order</em>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
+          <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground md:text-base">
             Enter the order reference shared on WhatsApp to view the usual
             handmade order stages. For live courier details, message Hunar Birds
             directly.
           </p>
         </section>
 
-        <section className="rounded-[2rem] border border-border bg-white/90 p-6 shadow-sm md:p-8">
-          <label htmlFor="order-id" className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
+        <section className="rounded-[20px] bg-paper-light p-6 md:p-8">
+          <label htmlFor="order-id" className="text-[15px] font-semibold text-muted-foreground">
             Order reference
           </label>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
@@ -79,18 +79,18 @@ const OrderTrackingPage = () => {
               value={orderId}
               onChange={(event) => setOrderId(event.target.value)}
               placeholder="Example: HB-1024"
-              className="h-12 flex-1 rounded-full border border-input bg-background px-5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-12 flex-1 rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light px-5 text-[16px] text-foreground outline-none transition-colors focus:border-solid focus:border-ink"
             />
             <a
               href={supportUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-black px-6 text-sm font-medium text-white transition hover:bg-primary"
+              className="btn-stitch h-12"
             >
               Ask on WhatsApp
             </a>
           </div>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+          <p className="mt-4 text-[15px] leading-6 text-muted-foreground">
             {siteConfig.shippingNote}
           </p>
         </section>
@@ -103,10 +103,8 @@ const OrderTrackingPage = () => {
             return (
               <article
                 key={step.title}
-                className={`rounded-[1.5rem] border p-6 shadow-sm ${
-                  complete
-                    ? "border-primary/30 bg-white"
-                    : "border-border bg-white/70"
+                className={`rounded-[20px] border-[1.5px] border-dashed p-6 ${
+                  complete ? "border-indigo/50 bg-paper-light" : "border-ink/25 bg-paper-light/70"
                 }`}
               >
                 <div className="flex gap-4">
@@ -121,7 +119,7 @@ const OrderTrackingPage = () => {
                     <h2 className="font-serif text-2xl text-foreground">
                       {step.title}
                     </h2>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
                       {step.copy}
                     </p>
                   </div>
