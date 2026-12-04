@@ -38,7 +38,7 @@ Then go to **Deployments**, open the latest one and click **Redeploy**, so the n
 
 ### 3. Log in
 
-Open `https://hunar-birds-website.vercel.app/admin` and log in. The badge at the top right says where your changes go:
+Open `https://www.hunarbirds.in/admin` and log in. The badge at the top right says where your changes go:
 
 - **Editing the live website**: you are on the main site, and publishing changes what customers see.
 - **Editing the preview copy (honorbirds-changes)**: you are on a preview link for that branch. Changes are saved to that branch and only reach the live site once the branch is merged into `main`.

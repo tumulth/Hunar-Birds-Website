@@ -22,6 +22,7 @@ import {
 import { buildAbsoluteUrl, buildWhatsAppUrl, siteConfig } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
 import { getDeliveryEstimate } from "@/lib/delivery";
+import { productOrderMessage } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 const ProductDetailPage = () => {
@@ -97,12 +98,14 @@ const ProductDetailPage = () => {
   const saved = isFavorite(product.id);
   const needsSize = hasSizeOptions && !selectedSize;
 
-  const orderMessage = `Hi Hunar Birds! I would like to order ${quantity} x ${product.name} (${formatPrice(
-    product.priceInr,
-  )} each)${selectedSize ? `, size ${selectedSize}` : ""}${
-    selectedColor ? `, colour ${selectedColor}` : ""
-  }. ${buildAbsoluteUrl(`/product/${product.id}`)}`;
-  const whatsappUrl = buildWhatsAppUrl(orderMessage);
+  const whatsappUrl = buildWhatsAppUrl(
+    productOrderMessage({
+      product,
+      quantity,
+      size: selectedSize || undefined,
+      colour: selectedColor || undefined,
+    }),
+  );
 
   const addToBag = () =>
     addToInquiryBag({

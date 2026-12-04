@@ -8,8 +8,9 @@ import {
   getArtworkById,
   getRelatedArtworks,
 } from "@/data/artworks";
-import { buildAbsoluteUrl, buildWhatsAppUrl } from "@/data/site";
+import { buildWhatsAppUrl } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
+import { artOrderMessage } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 const ArtDetailPage = () => {
@@ -43,11 +44,7 @@ const ArtDetailPage = () => {
 
   const related = getRelatedArtworks(artwork);
   const price = selectedType === "original" ? artwork.originalPrice : artwork.printPrice;
-  const whatsappUrl = buildWhatsAppUrl(
-    `Hi Hunar Birds! I would like the ${selectedType === "original" ? "original painting" : "fine art print"} of ${
-      artwork.title
-    } (${formatPrice(price)}). ${buildAbsoluteUrl(`/art/${artwork.id}`)}`,
-  );
+  const whatsappUrl = buildWhatsAppUrl(artOrderMessage(artwork, selectedType));
 
   const options = [
     {

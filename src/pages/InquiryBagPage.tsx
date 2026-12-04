@@ -9,29 +9,7 @@ import {
 } from "@/data/site";
 import { getDeliveryEstimate } from "@/lib/delivery";
 import { useSeo } from "@/hooks/useSeo";
-
-function buildInquiryMessage(lines: ReturnType<typeof useShopActions>["inquiryLines"]) {
-  const productLines = lines.map((line, index) => {
-    const details = [
-      `${index + 1}. ${line.quantity} x ${line.product.name}`,
-      line.size ? `Size: ${line.size}` : "",
-      line.color ? `Color: ${line.color}` : "",
-      `Price: ${formatPrice(line.product.priceInr)} each`,
-      `Availability: ${getDeliveryEstimate(line.product).short}`,
-    ]
-      .filter(Boolean)
-      .join(" | ");
-
-    return details;
-  });
-
-  return [
-    "Hi Hunar Birds! I would like to inquire about these pieces:",
-    ...productLines,
-    "Please confirm availability, final total, delivery timeline, and Razorpay or UPI payment link.",
-  ].join("
-");
-}
+import { bagMessage } from "@/lib/whatsapp";
 
 const InquiryBagPage = () => {
   const {
@@ -42,7 +20,8 @@ const InquiryBagPage = () => {
     updateInquiryQuantity,
     clearInquiryBag,
   } = useShopActions();
-  const whatsappUrl = buildWhatsAppUrl(buildInquiryMessage(inquiryLines));
+  const whatsappUrl = buildWhatsAppUrl(bagMessage(inquiryLines));
+  const payOnWhatsappUrl = buildWhatsAppUrl(bagMessage(inquiryLines, "pay"));
   const upiPaymentUrl = buildUpiPaymentUrl(
     inquiryTotalInr,
     "Hunar Birds inquiry bag",
@@ -200,7 +179,7 @@ const InquiryBagPage = () => {
                   Send inquiry on WhatsApp
                 </a>
                 <a
-                  href={siteConfig.razorpayPaymentLink || upiPaymentUrl || whatsappUrl}
+                  href={siteConfig.razorpayPaymentLink || upiPaymentUrl || payOnWhatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline-stitch w-full gap-2"

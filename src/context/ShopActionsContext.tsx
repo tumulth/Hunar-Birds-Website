@@ -74,14 +74,12 @@ function normalizeQuantity(quantity: number) {
 }
 
 export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
-  const [inquiryItems, setInquiryItems] = useState<InquiryBagItem[]>([]);
+  // Read the saved bag before the first render, so the save effects below never write an empty bag over it.
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => readStoredValue<string[]>(FAVORITES_KEY, []));
+  const [inquiryItems, setInquiryItems] = useState<InquiryBagItem[]>(() =>
+    readStoredValue<InquiryBagItem[]>(INQUIRY_BAG_KEY, []),
+  );
   const navigate = useNavigate();
-
-  useEffect(() => {
-    setFavoriteIds(readStoredValue<string[]>(FAVORITES_KEY, []));
-    setInquiryItems(readStoredValue<InquiryBagItem[]>(INQUIRY_BAG_KEY, []));
-  }, []);
 
   useEffect(() => {
     window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteIds));
