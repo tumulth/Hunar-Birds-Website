@@ -10,6 +10,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import WhatsAppButton from "./components/FloatingWhatsAppButton";
 import { ShopActionsProvider } from "./context/ShopActionsContext";
 import { PaperGrain } from "./components/craft";
+import CookieConsent from "./components/CookieConsent";
 
 const Index = lazy(() => import("./pages/HomePage"));
 const ShopCrochet = lazy(() => import("./pages/ShopCrochet"));
@@ -27,13 +28,16 @@ const Testimonials = lazy(() => import("./pages/TestimonialsPage"));
 const OrderTracking = lazy(() => import("./pages/OrderTrackingPage"));
 const Journal = lazy(() => import("./pages/JournalPage"));
 const JournalPost = lazy(() => import("./pages/JournalPostPage"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicyPage"));
+const Terms = lazy(() => import("./pages/TermsPage"));
 
 const queryClient = new QueryClient();
 
 const RouteFallback = () => (
-  <div className="flex min-h-[50vh] items-center justify-center px-6">
-    <div className="rounded-full border border-border bg-white/80 px-5 py-3 text-sm text-muted-foreground shadow-sm">
-      Loading page...
+  // Full height, so the footer does not jump down when the page arrives.
+  <div className="flex min-h-screen items-start justify-center px-6 pt-24">
+    <div role="status" className="rounded-full border-[1.5px] border-dashed border-ink/30 bg-paper-light px-5 py-3 text-[15px] text-ink/75">
+      Loading the page…
     </div>
   </div>
 );
@@ -73,6 +77,8 @@ export default function App() {
                     <Route path="/order-tracking" element={<OrderTracking />} />
                     <Route path="/journal" element={<Journal />} />
                     <Route path="/journal/:slug" element={<JournalPost />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    <Route path="/terms" element={<Terms />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
@@ -81,6 +87,7 @@ export default function App() {
               <Footer />
               <WhatsAppButton />
               <PaperGrain />
+              <CookieConsent />
 
             </div>
 

@@ -2,27 +2,57 @@ import { useState, type FormEvent } from "react";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl, siteConfig } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const ContactPage = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot: people never see or fill this
+  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "message", string>>>({});
 
-  useSeo({
-    title: "Contact Hunar Birds",
-    description:
-      "Contact Hunar Birds for custom crochet orders, sizing help, gifting requests, and art commissions.",
-    pathname: "/contact",
-  });
+  const validate = () => {
+    const next: typeof errors = {};
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+    if (name.trim().length < 2) next.name = "Please tell us your name.";
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      next.email = "That email address does not look right. Check it, or leave it empty.";
+    }
+    if (trimmedMessage.length < 10) {
+      next.message = "Please write a few words about what you would like (at least 10 characters).";
+    } else if ((trimmedMessage.match(/https?:\/\//gi) ?? []).length > 2) {
+      next.message = "Please send fewer links in one message.";
+    }
+    return next;
+  };
+
+  const fieldError = (field: keyof typeof errors) =>
+    errors[field] ? (
+      <p id={`contact-${field}-error`} className="mt-2 text-[14px] font-medium text-madder">
+        {errors[field]}
+      </p>
+    ) : null;
+
+  useSeo(STATIC_PAGES["/contact"]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (website) return; // filled in by a bot
+
+    const found = validate();
+    setErrors(found);
+    const firstProblem = Object.keys(found)[0];
+    if (firstProblem) {
+      document.getElementById(`contact-${firstProblem}`)?.focus();
+      return;
+    }
 
     const composedMessage = [
       "Hi Hunar Birds!",
-      name && `My name is ${name}.`,
-      email && `You can reach me at ${email}.`,
-      message && message,
+      `My name is ${name.trim()}.`,
+      email.trim() && `You can reach me at ${email.trim()}.`,
+      message.trim(),
     ]
       .filter(Boolean)
       .join(" ");
@@ -110,13 +140,25 @@ const ContactPage = () => {
           </div>
 
           <form
+            noValidate
             onSubmit={handleSubmit}
-            className="rounded-[20px] bg-paper-light p-6 md:p-8"
+            className="relative rounded-[20px] bg-paper-light p-6 md:p-8"
           >
             <h2 className="font-serif text-3xl text-foreground">Send your details</h2>
             <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
               This form opens a prefilled WhatsApp message so the conversation can continue directly.
             </p>
+
+            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label htmlFor="contact-website">Leave this empty</label>
+              <input
+                id="contact-website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+              />
+            </div>
 
             <div className="mt-8 space-y-5">
               <div>
@@ -124,16 +166,22 @@ const ContactPage = () => {
                   htmlFor="contact-name"
                   className="mb-2 block text-[15px] font-medium text-foreground"
                 >
-                  Name
+                  Name <span aria-hidden="true" className="text-madder">*</span>
                 </label>
                 <input
                   id="contact-name"
                   type="text"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
+                  required
+                  maxLength={80}
+                  autoComplete="name"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "contact-name-error" : undefined}
                   className="h-12 w-full rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light px-5 text-[16px] text-foreground outline-none transition-colors focus:border-solid focus:border-ink"
                   placeholder="Your name"
                 />
+                {fieldError("name")}
               </div>
 
               <div>
@@ -141,16 +189,22 @@ const ContactPage = () => {
                   htmlFor="contact-email"
                   className="mb-2 block text-[15px] font-medium text-foreground"
                 >
-                  Email
+                  Email <span className="font-normal text-ink/70">(optional)</span>
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
+                  maxLength={120}
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "contact-email-error" : undefined}
                   className="h-12 w-full rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light px-5 text-[16px] text-foreground outline-none transition-colors focus:border-solid focus:border-ink"
                   placeholder="you@example.com"
                 />
+                {fieldError("email")}
               </div>
 
               <div>
@@ -158,16 +212,21 @@ const ContactPage = () => {
                   htmlFor="contact-message"
                   className="mb-2 block text-[15px] font-medium text-foreground"
                 >
-                  Message
+                  Message <span aria-hidden="true" className="text-madder">*</span>
                 </label>
                 <textarea
                   id="contact-message"
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
+                  required
+                  maxLength={1500}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? "contact-message-error" : undefined}
                   rows={6}
                   className="w-full rounded-[20px] border-[1.5px] border-dashed border-ink/40 bg-paper-light px-5 text-[16px] text-foreground outline-none transition-colors focus:border-solid focus:border-ink py-4"
                   placeholder="Tell us about the piece you want, your size, or your gifting timeline."
                 />
+                {fieldError("message")}
               </div>
             </div>
 

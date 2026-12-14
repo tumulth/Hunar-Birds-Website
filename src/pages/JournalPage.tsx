@@ -1,14 +1,10 @@
 import { Link } from "react-router-dom";
 import { journalPosts } from "@/data/journal";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const JournalPage = () => {
-  useSeo({
-    title: "Journal | Hunar Birds",
-    description:
-      "Read Hunar Birds journal posts about handmade crochet care, custom orders, gifting, and slow craft.",
-    pathname: "/journal",
-  });
+  useSeo(STATIC_PAGES["/journal"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">

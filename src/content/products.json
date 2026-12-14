@@ -5,9 +5,9 @@
     "priceInr": 2800,
     "category": "wearables",
     "images": [
-      "/products/ocean-bloom-crochet-top/1.png",
-      "/products/ocean-bloom-crochet-top/2.png",
-      "/products/ocean-bloom-crochet-top/3.png"
+      "/products/ocean-bloom-crochet-top/1.webp",
+      "/products/ocean-bloom-crochet-top/2.webp",
+      "/products/ocean-bloom-crochet-top/3.webp"
     ],
     "imageDescription": "Ocean Bloom Crochet Top displayed with floral stitch details and a soft summer silhouette.",
     "shortDescription": "Breathable cotton crochet with a flattering shape for summer styling.",
@@ -68,9 +68,9 @@
     "priceInr": 3200,
     "category": "wearables",
     "images": [
-      "/products/heritage-floral-knit-skirt/1.png",
-      "/products/heritage-floral-knit-skirt/2.png",
-      "/products/heritage-floral-knit-skirt/3.png"
+      "/products/heritage-floral-knit-skirt/1.webp",
+      "/products/heritage-floral-knit-skirt/2.webp",
+      "/products/heritage-floral-knit-skirt/3.webp"
     ],
     "imageDescription": "Heritage Floral Knit Skirt featuring statement crochet motifs and elegant movement.",
     "shortDescription": "A floral crochet skirt designed for occasion dressing and slow fashion wardrobes.",
@@ -131,9 +131,9 @@
     "priceInr": 2000,
     "category": "wearables",
     "images": [
-      "/products/handmade-crochet-baby-frock-set/1.png",
-      "/products/handmade-crochet-baby-frock-set/2.png",
-      "/products/handmade-crochet-baby-frock-set/3.png"
+      "/products/handmade-crochet-baby-frock-set/1.webp",
+      "/products/handmade-crochet-baby-frock-set/2.webp",
+      "/products/handmade-crochet-baby-frock-set/3.webp"
     ],
     "imageDescription": "Handmade Crochet Baby Frock Set arranged with delicate handmade details for gifting.",
     "shortDescription": "A soft handmade baby set designed for gifting, keepsakes, and milestone moments.",
@@ -194,9 +194,9 @@
     "priceInr": 900,
     "category": "accessories",
     "images": [
-      "/products/terracotta-lace-headband/1.png",
-      "/products/terracotta-lace-headband/2.png",
-      "/products/terracotta-lace-headband/3.png"
+      "/products/terracotta-lace-headband/1.webp",
+      "/products/terracotta-lace-headband/2.webp",
+      "/products/terracotta-lace-headband/3.webp"
     ],
     "imageDescription": "Terracotta Lace Headband with warm color and delicate crochet texture.",
     "shortDescription": "A lightweight crochet headband that adds handmade texture to everyday looks.",
@@ -253,8 +253,8 @@
     "priceInr": 700,
     "category": "accessories",
     "images": [
-      "/products/ocean-breeze-bandana/1.png",
-      "/products/ocean-breeze-bandana/2.png"
+      "/products/ocean-breeze-bandana/1.webp",
+      "/products/ocean-breeze-bandana/2.webp"
     ],
     "imageDescription": "Ocean Breeze Bandana styled flat with airy crochet stitches in calm blue tones.",
     "shortDescription": "A tie-back bandana designed for easy styling and warm-weather wear.",
@@ -307,9 +307,9 @@
     "priceInr": 700,
     "category": "accessories",
     "images": [
-      "/products/lavender-edge-bandana/1.png",
-      "/products/lavender-edge-bandana/2.png",
-      "/products/lavender-edge-bandana/3.png"
+      "/products/lavender-edge-bandana/1.webp",
+      "/products/lavender-edge-bandana/2.webp",
+      "/products/lavender-edge-bandana/3.webp"
     ],
     "imageDescription": "Lavender Edge Bandana with delicate edging and soft pastel tones.",
     "shortDescription": "A soft lavender bandana finished with delicate edging for an elevated handmade look.",
@@ -360,9 +360,9 @@
     "priceInr": 850,
     "category": "accessories",
     "images": [
-      "/products/oatmeal-knit-fingerless-mitts/1.png",
-      "/products/oatmeal-knit-fingerless-mitts/2.png",
-      "/products/oatmeal-knit-fingerless-mitts/gloves 2.3.png"
+      "/products/oatmeal-knit-fingerless-mitts/1.webp",
+      "/products/oatmeal-knit-fingerless-mitts/2.webp",
+      "/products/oatmeal-knit-fingerless-mitts/gloves 2.3.webp"
     ],
     "imageDescription": "Oatmeal Knit Fingerless Mitts in a soft neutral shade with cozy handmade texture.",
     "shortDescription": "Soft neutral mitts that add warmth without sacrificing movement.",
@@ -419,9 +419,9 @@
     "priceInr": 850,
     "category": "accessories",
     "images": [
-      "/products/autumn-hug-fingerless-mitts/1.png",
-      "/products/autumn-hug-fingerless-mitts/2.png",
-      "/products/autumn-hug-fingerless-mitts/3.png"
+      "/products/autumn-hug-fingerless-mitts/1.webp",
+      "/products/autumn-hug-fingerless-mitts/2.webp",
+      "/products/autumn-hug-fingerless-mitts/3.webp"
     ],
     "imageDescription": "Autumn Hug Fingerless Mitts in warm earthy shades inspired by fall foliage.",
     "shortDescription": "Warm-toned crochet mitts with a cozy palette inspired by autumn.",
@@ -478,8 +478,8 @@
     "priceInr": 1800,
     "category": "home",
     "images": [
-      "/products/sunbeam-baby-blanket/1.png",
-      "/products/sunbeam-baby-blanket/2.png"
+      "/products/sunbeam-baby-blanket/1.webp",
+      "/products/sunbeam-baby-blanket/2.webp"
     ],
     "imageDescription": "Sunbeam Baby Blanket spread out to show a bright and comforting handmade pattern.",
     "shortDescription": "A soft baby blanket with a bright, comforting handmade feel.",
@@ -531,9 +531,9 @@
     "priceInr": 2200,
     "category": "home",
     "images": [
-      "/products/mauve-mosaic-blanket/1.png",
-      "/products/mauve-mosaic-blanket/2.png",
-      "/products/mauve-mosaic-blanket/3.png"
+      "/products/mauve-mosaic-blanket/1.webp",
+      "/products/mauve-mosaic-blanket/2.webp",
+      "/products/mauve-mosaic-blanket/3.webp"
     ],
     "imageDescription": "Mauve Mosaic Blanket displayed fully to show its geometric stitch pattern and soft palette.",
     "shortDescription": "A soothing crochet blanket with mosaic texture and a calming mauve palette.",
@@ -584,9 +584,9 @@
     "priceInr": 1200,
     "category": "home",
     "images": [
-      "/products/sunloom-bloom-cushion-cover/1.png",
-      "/products/sunloom-bloom-cushion-cover/2.png",
-      "/products/sunloom-bloom-cushion-cover/Sunloom Bloom Cushion Cover 3.png"
+      "/products/sunloom-bloom-cushion-cover/1.webp",
+      "/products/sunloom-bloom-cushion-cover/2.webp",
+      "/products/sunloom-bloom-cushion-cover/Sunloom Bloom Cushion Cover 3.webp"
     ],
     "imageDescription": "Sunloom Bloom Cushion Cover with floral crochet design and warm decorative texture.",
     "shortDescription": "A floral crochet cushion cover that instantly warms up a room.",
@@ -639,9 +639,9 @@
     "priceInr": 1500,
     "category": "home",
     "images": [
-      "/products/lemon-grove-table-runner/1.png",
-      "/products/lemon-grove-table-runner/2.png",
-      "/products/lemon-grove-table-runner/3.png"
+      "/products/lemon-grove-table-runner/1.webp",
+      "/products/lemon-grove-table-runner/2.webp",
+      "/products/lemon-grove-table-runner/3.webp"
     ],
     "imageDescription": "Lemon Grove Table Runner laid across a table with fresh citrus-inspired color.",
     "shortDescription": "A cheerful crochet table runner for bright, handmade tablescapes.",
@@ -693,9 +693,9 @@
     "priceInr": 600,
     "category": "home",
     "images": [
-      "/products/petal-knit-coaster-set/1.png",
-      "/products/petal-knit-coaster-set/2.png",
-      "/products/petal-knit-coaster-set/3.png"
+      "/products/petal-knit-coaster-set/1.webp",
+      "/products/petal-knit-coaster-set/2.webp",
+      "/products/petal-knit-coaster-set/3.webp"
     ],
     "imageDescription": "Petal Knit Coaster Set arranged as a handcrafted floral tabletop set.",
     "shortDescription": "A giftable floral coaster set that adds a handcrafted accent to tea time.",
@@ -747,9 +747,9 @@
     "priceInr": 600,
     "category": "home",
     "images": [
-      "/products/amethyst-granny-square-coaster-set/1.png",
-      "/products/amethyst-granny-square-coaster-set/2.png",
-      "/products/amethyst-granny-square-coaster-set/3.png"
+      "/products/amethyst-granny-square-coaster-set/1.webp",
+      "/products/amethyst-granny-square-coaster-set/2.webp",
+      "/products/amethyst-granny-square-coaster-set/3.webp"
     ],
     "imageDescription": "Amethyst Granny Square Coaster Set laid out to show its classic colorful motifs.",
     "shortDescription": "Classic granny square coasters in an amethyst palette with a nostalgic handmade feel.",

@@ -1,5 +1,6 @@
 import { Ruler, Scissors, Sparkles } from "lucide-react";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const steps = [
   {
@@ -23,12 +24,7 @@ const steps = [
 ] as const;
 
 const SizeGuide = () => {
-  useSeo({
-    title: "Size Guide | Hunar Birds",
-    description:
-      "Use the Hunar Birds size guide to prepare measurements for custom crochet wearables, accessories, and home decor.",
-    pathname: "/size-guide",
-  });
+  useSeo(STATIC_PAGES["/size-guide"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">

@@ -11,6 +11,7 @@ import {
 import { buildWhatsAppUrl } from "@/data/site";
 import { FlyingBirds, Scallop, StitchLine, YarnBall } from "@/components/craft";
 import { useSeo } from "@/hooks/useSeo";
+import { CATEGORY_SEO, STATIC_PAGES } from "@/seo/meta";
 import { cn } from "@/lib/utils";
 
 const sortOptions = [
@@ -64,15 +65,14 @@ const ShopCrochet = () => {
     setParams(next, { replace: true });
   };
 
-  useSeo({
-    title:
-      category === "all"
-        ? "Shop handmade crochet | Hunar Birds"
-        : `${categoryLabels[category]} | Handmade crochet | Hunar Birds`,
-    description:
-      "Shop handmade crochet tops, skirts, baby sets, accessories and home decor from Hunar Birds, made to your measurements in India.",
-    pathname: "/shop-crochet",
-  });
+  useSeo(
+    category === "all"
+      ? STATIC_PAGES["/shop-crochet"]
+      : {
+          ...STATIC_PAGES["/shop-crochet"],
+          ...CATEGORY_SEO[category],
+        },
+  );
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -232,11 +232,16 @@ const ShopCrochet = () => {
         </div>
 
         {filteredProducts.length > 0 ? (
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
-            {filteredProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index < 4} />
-            ))}
-          </div>
+          <>
+            <h2 className="sr-only">
+              {filteredProducts.length} handmade {filteredProducts.length === 1 ? "piece" : "pieces"}
+            </h2>
+            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+              {filteredProducts.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 4} />
+              ))}
+            </div>
+          </>
         ) : (
           <div className="notebook mx-auto mt-10 max-w-xl rounded-[6px] py-[36px] pl-[64px] pr-8">
             <p className="hand text-[30px] text-madder" style={{ lineHeight: "36px" }}>

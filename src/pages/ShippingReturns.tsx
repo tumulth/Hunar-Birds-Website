@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { ShieldCheck, Truck, Undo2 } from "lucide-react";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 import { siteConfig } from "@/data/site";
+import { formatPrice } from "@/data/catalog";
+import { SHIPPING_FEE_INR } from "@/lib/shipping";
 
 const sections = [
   {
@@ -11,6 +14,7 @@ const sections = [
       "Crochet orders usually ship in 2 to 7 days depending on whether the piece is ready to ship or made to order.",
       "Tracking details are shared as soon as the parcel is booked.",
       "Shipping is currently available across India.",
+      `Shipping costs ${formatPrice(SHIPPING_FEE_INR)} per order.`,
     ],
   },
   {
@@ -34,12 +38,7 @@ const sections = [
 ] as const;
 
 const ShippingReturns = () => {
-  useSeo({
-    title: "Shipping and Returns | Hunar Birds",
-    description:
-      "Read Hunar Birds shipping, return, and order confirmation details for handmade crochet pieces crafted in India.",
-    pathname: "/shipping-returns",
-  });
+  useSeo(STATIC_PAGES["/shipping-returns"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">

@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { responsiveImage } from "@/lib/images";
 import { Link } from "react-router-dom";
 import Reveal from "@/components/Reveal";
 import { FlyingBirds, MadhubaniBand } from "@/components/craft";
 import { artTypeLabels, artworks, formatPrice, type ArtType } from "@/data/artworks";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 import { cn } from "@/lib/utils";
 
 const filters: Array<{ value: "all" | ArtType; label: string }> = [
@@ -18,12 +20,7 @@ const tilts = ["-rotate-1", "rotate-1", "-rotate-[0.6deg]", "rotate-[0.8deg]"];
 const ArtGalleryPage = () => {
   const [filter, setFilter] = useState<"all" | ArtType>("all");
 
-  useSeo({
-    title: "Original art and prints | Hunar Birds",
-    description:
-      "Original Madhubani-inspired, devotional and landscape paintings by Hunar Birds, each also available as a fine art print.",
-    pathname: "/art-gallery",
-  });
+  useSeo(STATIC_PAGES["/art-gallery"]);
 
   const visible = filter === "all" ? artworks : artworks.filter((artwork) => artwork.type === filter);
 
@@ -79,7 +76,7 @@ const ArtGalleryPage = () => {
                 )}
               >
                 <img
-                  src={artwork.image}
+                  {...responsiveImage(artwork.image, "(min-width: 1024px) 33vw, 50vw")}
                   alt={artwork.title}
                   loading={index < 3 ? "eager" : "lazy"}
                   className="w-full"

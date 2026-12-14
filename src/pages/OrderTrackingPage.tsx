@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { CheckCircle2, Clock3, PackageCheck, Truck } from "lucide-react";
 import { buildWhatsAppUrl, siteConfig } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const trackingSteps = [
   {
@@ -45,12 +46,7 @@ const OrderTrackingPage = () => {
     `Hi Hunar Birds! Please help me track order ${normalizedOrderId || ""}.`,
   );
 
-  useSeo({
-    title: "Order Tracking | Hunar Birds",
-    description:
-      "Track Hunar Birds handmade order stages and get WhatsApp support for dispatch updates.",
-    pathname: "/order-tracking",
-  });
+  useSeo(STATIC_PAGES["/order-tracking"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">
@@ -77,7 +73,9 @@ const OrderTrackingPage = () => {
             <input
               id="order-id"
               value={orderId}
-              onChange={(event) => setOrderId(event.target.value)}
+              onChange={(event) => setOrderId(event.target.value.slice(0, 40))}
+              maxLength={40}
+              autoComplete="off"
               placeholder="Example: HB-1024"
               className="h-12 flex-1 rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light px-5 text-[16px] text-foreground outline-none transition-colors focus:border-solid focus:border-ink"
             />

@@ -2,14 +2,10 @@ import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 import { products } from "@/data/products";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const TestimonialsPage = () => {
-  useSeo({
-    title: "Reviews and Testimonials | Hunar Birds",
-    description:
-      "Read customer notes and product reviews for handmade crochet pieces from Hunar Birds.",
-    pathname: "/testimonials",
-  });
+  useSeo(STATIC_PAGES["/testimonials"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">

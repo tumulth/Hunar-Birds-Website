@@ -2,16 +2,12 @@ import { Link } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import { useShopActions } from "@/context/ShopActionsContext";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const WishlistPage = () => {
   const { favoriteProducts } = useShopActions();
 
-  useSeo({
-    title: "Wishlist | Hunar Birds",
-    description:
-      "Review your saved handmade crochet pieces from Hunar Birds.",
-    pathname: "/wishlist",
-  });
+  useSeo(STATIC_PAGES["/wishlist"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">
