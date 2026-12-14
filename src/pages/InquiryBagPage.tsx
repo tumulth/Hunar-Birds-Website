@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { responsiveImage } from "@/lib/images";
 import { CreditCard, Minus, Plus, Trash2 } from "lucide-react";
 import { useShopActions } from "@/context/ShopActionsContext";
 import { formatPrice } from "@/data/products";
@@ -9,6 +10,7 @@ import {
 } from "@/data/site";
 import { getDeliveryEstimate } from "@/lib/delivery";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 import { bagMessage } from "@/lib/whatsapp";
 
 const InquiryBagPage = () => {
@@ -27,12 +29,7 @@ const InquiryBagPage = () => {
     "Hunar Birds inquiry bag",
   );
 
-  useSeo({
-    title: "Inquiry Bag | Hunar Birds",
-    description:
-      "Review selected handmade pieces and send one WhatsApp inquiry to Hunar Birds.",
-    pathname: "/inquiry-bag",
-  });
+  useSeo(STATIC_PAGES["/inquiry-bag"]);
 
   return (
     <div className="min-h-screen bg-background px-6 py-16 md:px-10">
@@ -66,7 +63,7 @@ const InquiryBagPage = () => {
                       className="overflow-hidden rounded-[14px] bg-paper-deep"
                     >
                       <img
-                        src={line.product.images[0]}
+                        {...responsiveImage(line.product.images[0], "120px")}
                         alt={line.product.imageDescription}
                         className="h-40 w-full object-cover sm:h-full"
                         loading="lazy"

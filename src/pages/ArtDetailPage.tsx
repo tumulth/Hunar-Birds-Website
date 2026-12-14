@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { responsiveImage } from "@/lib/images";
 import { Link, useParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
+import PayNowButton from "@/components/PayNowButton";
 import { CrochetFlower, HandTick, MadhubaniBand, Tape } from "@/components/craft";
 import {
   artTypeLabels,
@@ -10,7 +12,8 @@ import {
 } from "@/data/artworks";
 import { buildWhatsAppUrl } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
-import { artOrderMessage } from "@/lib/whatsapp";
+import { artworkSeo, NOT_FOUND_SEO } from "@/seo/meta";
+import { artLink, artOrderMessage } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 const ArtDetailPage = () => {
@@ -22,11 +25,7 @@ const ArtDetailPage = () => {
     setSelectedType("print");
   }, [id]);
 
-  useSeo({
-    title: artwork ? `${artwork.title} | Hunar Birds Art` : "Artwork not found | Hunar Birds",
-    description: artwork?.description ?? "Browse original paintings and fine art prints from Hunar Birds.",
-    pathname: artwork ? `/art/${artwork.id}` : "/art-gallery",
-  });
+  useSeo(artwork ? artworkSeo(artwork) : { ...NOT_FOUND_SEO, path: "/art-gallery" });
 
   if (!artwork) {
     return (
@@ -79,7 +78,7 @@ const ArtDetailPage = () => {
           <MadhubaniBand />
           <div className="grid place-items-center px-5 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
             <div className="frame inline-block -rotate-1">
-              <img src={artwork.image} alt={artwork.title} className="mx-auto max-h-[68vh] w-auto" />
+              <img {...responsiveImage(artwork.image, "(min-width: 1024px) 55vw, 100vw")} alt={artwork.title} className="mx-auto max-h-[68vh] w-auto" />
             </div>
           </div>
         </div>
@@ -119,6 +118,14 @@ const ArtDetailPage = () => {
             <MessageCircle className="h-5 w-5" /> Order on WhatsApp, {formatPrice(price)}
           </a>
 
+          <PayNowButton
+            key={`${artwork.id}-${selectedType}`}
+            className="mt-4"
+            request={{ kind: "art", id: artwork.id, version: selectedType }}
+            amountInr={price}
+            link={artLink(artwork)}
+          />
+
           <div className="notebook relative mt-10 rounded-[6px] pb-[18px] pl-[64px] pr-6 pt-[36px]">
             <Tape className="-top-3 right-8 rotate-3" tone="leaf" />
             <p className="hand text-[28px] text-madder" style={{ lineHeight: "36px" }}>
@@ -151,7 +158,7 @@ const ArtDetailPage = () => {
                     index === 1 ? "rotate-1" : "-rotate-1",
                   )}
                 >
-                  <img src={item.image} alt={item.title} loading="lazy" className="aspect-[3/4] w-full object-cover" />
+                  <img {...responsiveImage(item.image, "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")} alt={item.title} loading="lazy" className="aspect-[3/4] w-full object-cover" />
                 </div>
                 <p className="mt-4 font-serif text-[19px] leading-tight soft-serif">{item.title}</p>
                 <p className="hand text-[20px] text-madder">from {formatPrice(item.printPrice)}</p>

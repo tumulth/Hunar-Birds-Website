@@ -1,10 +1,38 @@
 {
+  "functions": {
+    "api/create-order.ts": { "includeFiles": "src/content/*.json" }
+  },
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/:path*", "destination": "/admin/index.html" },
-    { "source": "/((?!api/|admin).*)", "destination": "/" }
+    { "source": "/product/:id", "destination": "/product/:id.html" },
+    { "source": "/art/:id", "destination": "/art/:id.html" },
+    { "source": "/journal/:slug", "destination": "/journal/:slug.html" },
+    { "source": "/:page(shop-crochet|art-gallery|about|contact|shipping-returns|size-guide|journal|testimonials|order-tracking|privacy-policy|terms|wishlist|inquiry-bag)", "destination": "/:page.html" }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(products|paintings|images)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
     {
       "source": "/admin(.*)",
       "headers": [

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { buildWhatsAppUrl, siteConfig } from "@/data/site";
+import { openCookieSettings } from "@/lib/consent";
 import { FlyingBirds, Scallop } from "@/components/craft";
 
 const columns = [
@@ -20,6 +21,8 @@ const columns = [
       { label: "Size guide", to: "/size-guide" },
       { label: "Track an order", to: "/order-tracking" },
       { label: "Contact us", to: "/contact" },
+      { label: "Privacy policy", to: "/privacy-policy" },
+      { label: "Terms and conditions", to: "/terms" },
     ],
   },
   {
@@ -31,6 +34,9 @@ const columns = [
     ],
   },
 ];
+
+/** The Instagram link shows only once a real profile address is set in the admin. */
+const hasInstagramProfile = /^https:\/\/(www\.)?instagram\.com\/[^/?#]+/.test(siteConfig.instagramUrl);
 
 const SiteFooter = () => (
   <footer className="mt-auto">
@@ -69,10 +75,10 @@ const SiteFooter = () => (
             {columns.map((column) => (
               <div key={column.title}>
                 <p className="hand text-[26px] text-turmeric">{column.title}</p>
-                <ul className="mt-3 space-y-3">
+                <ul className="mt-2 space-y-1">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      <Link to={link.to} className="text-[16px] text-white/80 transition-colors hover:text-white hover:underline hover:decoration-wavy hover:underline-offset-4">
+                      <Link to={link.to} className="inline-block py-1.5 text-[16px] text-white/80 transition-colors hover:text-white hover:underline hover:decoration-wavy hover:underline-offset-4">
                         {link.label}
                       </Link>
                     </li>
@@ -85,7 +91,7 @@ const SiteFooter = () => (
 
         <div className="relative mt-20 flex items-end gap-4 md:mt-24">
           <img
-            src="/hunar-birds-logo.png"
+            src="/hunar-birds-logo-160.webp" width="160" height="160"
             alt=""
             className="h-[13vw] max-h-[160px] w-auto invert mix-blend-screen"
           />
@@ -102,10 +108,15 @@ const SiteFooter = () => (
           <p>
             © {new Date().getFullYear()} Hunar Birds · made by hand in {siteConfig.country}
           </p>
-          <div className="flex gap-6">
-            <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              Instagram
-            </a>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <button type="button" onClick={openCookieSettings} className="py-1.5 text-left hover:text-white">
+              Cookie settings
+            </button>
+            {hasInstagramProfile && (
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                Instagram
+              </a>
+            )}
             <a href={buildWhatsAppUrl("Hi Hunar Birds!")} target="_blank" rel="noopener noreferrer" className="hover:text-white">
               WhatsApp {siteConfig.whatsappDisplayNumber}
             </a>

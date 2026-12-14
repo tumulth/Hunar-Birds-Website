@@ -160,6 +160,34 @@ export function bagMessage(lines: BagLine[], intent: "order" | "pay" = "order") 
 }
 
 /* ------------------------------------------------------------------ */
+/* After paying online                                                  */
+/* ------------------------------------------------------------------ */
+
+export interface PaidChoice {
+  label: string;
+  amountInr: number;
+  shippingInr: number;
+  paymentId: string;
+  link: string;
+  details?: Array<string | false | null | undefined>;
+}
+
+/** Sent after a verified Razorpay payment, so the maker can match it and get the delivery address. */
+export function paidOrderMessage({ label, amountInr, shippingInr, paymentId, link, details = [] }: PaidChoice) {
+  return join([
+    "Hi Hunar Birds! I have paid online for this piece:",
+    "",
+    `*${label}*`,
+    ...details,
+    `Paid: ${formatPrice(amountInr)} (includes ${formatPrice(shippingInr)} shipping)`,
+    `Razorpay payment ID: ${paymentId}`,
+    link,
+    "",
+    "My delivery address:",
+  ]);
+}
+
+/* ------------------------------------------------------------------ */
 /* Ready-made links                                                     */
 /* ------------------------------------------------------------------ */
 

@@ -1,17 +1,13 @@
 import { Link, useParams } from "react-router-dom";
 import { getJournalPostBySlug, journalPosts } from "@/data/journal";
 import { useSeo } from "@/hooks/useSeo";
+import { NOT_FOUND_SEO, postSeo } from "@/seo/meta";
 
 const JournalPostPage = () => {
   const { slug } = useParams();
   const post = getJournalPostBySlug(slug);
 
-  useSeo({
-    title: post ? `${post.title} | Hunar Birds Journal` : "Journal Post | Hunar Birds",
-    description: post?.excerpt ?? "Read the Hunar Birds journal.",
-    image: post?.image,
-    pathname: post ? `/journal/${post.slug}` : "/journal",
-  });
+  useSeo(post ? postSeo(post) : { ...NOT_FOUND_SEO, path: "/journal" });
 
   if (!post) {
     return (

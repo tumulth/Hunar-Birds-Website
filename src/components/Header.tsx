@@ -109,7 +109,7 @@ const Header = () => {
           </div>
 
           <Link to="/" className="flex items-center gap-2.5" aria-label="Hunar Birds home">
-            <img src="/hunar-birds-logo.png" alt="" className="h-10 w-auto mix-blend-multiply md:h-12" />
+            <img src="/hunar-birds-logo-160.webp" width="160" height="160" alt="" className="h-10 w-auto mix-blend-multiply md:h-12" />
             <span className="hidden font-serif text-[28px] italic leading-none soft-serif sm:inline md:text-[32px]">
               Hunar Birds
             </span>
@@ -171,7 +171,7 @@ const Header = () => {
             >
               <div className="flex h-[68px] items-center justify-between px-4">
                 <span className="flex items-center gap-2">
-                  <img src="/hunar-birds-logo.png" alt="" className="h-9 w-auto mix-blend-multiply" />
+                  <img src="/hunar-birds-logo-160.webp" width="160" height="160" alt="" className="h-9 w-auto mix-blend-multiply" />
                   <span className="font-serif text-[26px] italic soft-serif">Hunar Birds</span>
                 </span>
                 <button

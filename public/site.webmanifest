@@ -1,0 +1,14 @@
+{
+  "name": "Hunar Birds",
+  "short_name": "Hunar Birds",
+  "description": "Handmade crochet and original art from India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5EEE1",
+  "theme_color": "#F5EEE1",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

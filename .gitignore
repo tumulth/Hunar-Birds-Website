@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets (Razorpay keys and any other local settings)
+.env
+.env.*
+!.env.example

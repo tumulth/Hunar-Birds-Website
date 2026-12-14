@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { responsiveImage } from "@/lib/images";
 import { Heart, Plus } from "lucide-react";
 import { useShopActions } from "@/context/ShopActionsContext";
 import { formatPrice, getProductImageAlt, type Product } from "@/data/products";
@@ -32,7 +33,7 @@ const ProductCard = ({ product, priority = false, className }: ProductCardProps)
             className="absolute inset-0 block"
           >
             <img
-              src={product.images[0]}
+              {...responsiveImage(product.images[0], "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")}
               alt={getProductImageAlt(product, 0)}
               loading={priority ? "eager" : "lazy"}
               decoding="async"
@@ -43,7 +44,7 @@ const ProductCard = ({ product, priority = false, className }: ProductCardProps)
             />
             {hasHoverImage && (
               <img
-                src={product.images[1]}
+                {...responsiveImage(product.images[1], "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")}
                 alt=""
                 loading="lazy"
                 decoding="async"

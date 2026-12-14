@@ -1,13 +1,9 @@
 import aboutImage from "@/assets/about-craft.jpg";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 
 const AboutPage = () => {
-  useSeo({
-    title: "About Hunar Birds",
-    description:
-      "Learn about the story behind Hunar Birds, where handmade crochet and fine art meet slow craft and personal storytelling.",
-    pathname: "/about",
-  });
+  useSeo(STATIC_PAGES["/about"]);
 
   return (
     <div className="min-h-screen bg-background">

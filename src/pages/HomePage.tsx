@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { responsiveImage } from "@/lib/images";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -32,6 +33,7 @@ import { artworks, formatPrice } from "@/data/artworks";
 import { products, type Product } from "@/data/products";
 import { buildWhatsAppUrl, siteConfig } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
+import { STATIC_PAGES } from "@/seo/meta";
 import { cn } from "@/lib/utils";
 
 const lowestPrice = Math.min(...products.map((product) => product.priceInr));
@@ -50,7 +52,7 @@ const categories = [
     title: "Wearables",
     note: "tops, skirts & baby sets",
     to: "/shop-crochet?category=wearables",
-    image: "/products/heritage-floral-knit-skirt/2.png",
+    image: "/products/heritage-floral-knit-skirt/2.webp",
     backing: "bg-rose",
     tilt: "md:-rotate-1",
   },
@@ -58,7 +60,7 @@ const categories = [
     title: "Accessories",
     note: "bandanas, headbands & mitts",
     to: "/shop-crochet?category=accessories",
-    image: "/products/lavender-edge-bandana/1.png",
+    image: "/products/lavender-edge-bandana/1.webp",
     backing: "bg-[hsl(39_70%_80%)]",
     tilt: "md:rotate-1",
   },
@@ -66,7 +68,7 @@ const categories = [
     title: "Home decor",
     note: "blankets, cushions & coasters",
     to: "/shop-crochet?category=home",
-    image: "/products/mauve-mosaic-blanket/1.png",
+    image: "/products/mauve-mosaic-blanket/1.webp",
     backing: "bg-[hsl(84_22%_78%)]",
     tilt: "md:-rotate-1",
   },
@@ -74,7 +76,7 @@ const categories = [
     title: "Original art",
     note: `paintings, prints from ${formatPrice(lowestPrintPrice)}`,
     to: "/art-gallery",
-    image: "/paintings/painting-1.jpg",
+    image: "/paintings/painting-1.webp",
     backing: "bg-[hsl(225_30%_82%)]",
     tilt: "md:rotate-1",
   },
@@ -139,6 +141,12 @@ const Hero = () => {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.8, delay, ease },
   });
+  // The headline is the first thing people (and Google) wait for, so it slides in without fading from invisible.
+  const headline = {
+    initial: reduce ? false : { y: 18 },
+    animate: { y: 0 },
+    transition: { duration: 0.8, delay: 0.05, ease },
+  };
 
   return (
     <section className="relative overflow-hidden">
@@ -149,7 +157,7 @@ const Hero = () => {
             <CrochetFlower className="h-6 w-6 text-madder" />
           </motion.p>
           <motion.h1
-            {...rise(0.05)}
+            {...headline}
             className="mt-3 text-[50px] leading-[0.98] sm:text-[64px] xl:text-[84px]"
           >
             Crochet made slowly,{" "}
@@ -186,7 +194,7 @@ const Hero = () => {
             className="arch absolute right-[4%] top-0 h-[84%] w-[66%] border-[6px] border-paper-light bg-paper-deep shadow-[0_24px_40px_-22px_hsl(22_40%_15%/0.55)]"
           >
             <img
-              src="/products/ocean-bloom-crochet-top/1.png"
+              {...responsiveImage("/products/ocean-bloom-crochet-top/1.webp", "(min-width: 1024px) 30vw, 66vw")}
               alt="The Ocean Bloom crochet top, worn, with its white crochet flower at the neckline"
               className="h-full w-full object-cover"
               loading="eager"
@@ -214,7 +222,7 @@ const Hero = () => {
             className="absolute bottom-0 left-0 z-10 w-[44%]"
           >
             <Polaroid
-              src="/products/handmade-crochet-baby-frock-set/1.png"
+              {...responsiveImage("/products/handmade-crochet-baby-frock-set/1.webp", "(min-width: 1024px) 20vw, 45vw")}
               alt="Cream crochet baby frock with plum stripes, laid flat beside a wooden crochet hook"
               caption="baby frock, 4–5 days"
               rotate={-6}
@@ -230,7 +238,7 @@ const Hero = () => {
             className="absolute left-[2%] top-[4%] w-[30%]"
           >
             <Polaroid
-              src="/products/petal-knit-coaster-set/1.png"
+              {...responsiveImage("/products/petal-knit-coaster-set/1.webp", "(min-width: 1024px) 20vw, 45vw")}
               alt="A stack of round crochet coasters in bright colours"
               rotate={5}
               tape="leaf"
@@ -302,7 +310,7 @@ const CategoryTiles = () => (
           >
             <div className="arch aspect-[4/5] bg-paper-light">
               <img
-                src={category.image}
+                {...responsiveImage(category.image, "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")}
                 alt=""
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
@@ -420,7 +428,7 @@ const CustomOrder = () => (
           </div>
           <div className="absolute -bottom-8 -right-2 w-[44%] sm:-right-8">
             <Polaroid
-              src="/products/sunbeam-baby-blanket/1.png"
+              {...responsiveImage("/products/sunbeam-baby-blanket/1.webp", "(min-width: 1024px) 50vw, 100vw")}
               alt="Sunbeam crochet baby blanket"
               caption="your colours here"
               rotate={6}
@@ -511,7 +519,7 @@ const ArtTeaser = () => {
                 <Link to={`/art/${artwork.id}`} className="group block">
                   <div className={cn("frame transition-transform duration-500 group-hover:-translate-y-1", index === 1 ? "rotate-1" : "-rotate-1")}>
                     <img
-                      src={artwork.image}
+                      {...responsiveImage(artwork.image, "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")}
                       alt={artwork.title}
                       loading="lazy"
                       className="aspect-[3/4] w-full object-cover"
@@ -535,7 +543,7 @@ const ArtTeaser = () => {
 const Story = () => (
   <section className="page-max page-x grid items-center gap-14 pt-24 md:pt-32 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
     <Reveal>
-      <img src="/hunar-birds-logo.png" alt="" className="h-16 w-auto mix-blend-multiply" />
+      <img src="/hunar-birds-logo-160.webp" width="160" height="160" alt="" className="h-16 w-auto mix-blend-multiply" />
       <p className="mt-6 max-w-[30ch] font-serif text-[28px] italic leading-[1.22] soft-serif md:text-[34px]">
         Hunar means skill. Every piece here is crocheted by hand in a small
         studio in India, and every painting is an original.
@@ -547,13 +555,13 @@ const Story = () => (
     </Reveal>
     <Reveal delay={0.1} className="relative mx-auto grid w-full max-w-[520px] grid-cols-2 gap-5 pb-6">
       <Polaroid
-        src="/products/sunloom-bloom-cushion-cover/1.png"
+        {...responsiveImage("/products/sunloom-bloom-cushion-cover/1.webp", "(min-width: 1024px) 20vw, 45vw")}
         alt="Sunloom Bloom crochet cushion cover on a sofa"
         caption="sunloom cushion"
         rotate={-4}
       />
       <Polaroid
-        src="/products/terracotta-lace-headband/1.png"
+        {...responsiveImage("/products/terracotta-lace-headband/1.webp", "(min-width: 1024px) 20vw, 45vw")}
         alt="Terracotta lace crochet headband"
         caption="lace headband"
         rotate={5}
@@ -604,12 +612,7 @@ const Questions = () => (
 );
 
 const HomePage = () => {
-  useSeo({
-    title: "Hunar Birds | Handmade Crochet and Original Art from India",
-    description:
-      "Handmade crochet tops, baby sets, accessories and home decor, made to your measurements in India, plus original paintings and prints.",
-    pathname: "/",
-  });
+  useSeo(STATIC_PAGES["/"]);
 
   return (
     <>

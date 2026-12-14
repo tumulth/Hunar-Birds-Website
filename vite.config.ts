@@ -3,10 +3,42 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import type { IncomingMessage, ServerResponse } from "http";
 import { componentTagger } from "lovable-tagger";
+import { mkdirSync, writeFileSync } from "fs";
+import { buildAllPages, outputFile, renderPage, sitemap } from "./src/seo/render";
+
+/**
+ * After the build, writes one HTML file per page (with its own title, description, link preview,
+ * structured data and crawler-readable text), plus sitemap.xml and a 404.html, all from src/seo/meta.ts.
+ */
+function seoPages(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "hunar-birds-seo-pages",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    writeBundle(_options, bundle) {
+      // Take the freshly built page from the bundle, not from disk, so an old processed file is never reused.
+      const built = bundle["index.html"];
+      if (!built || built.type !== "asset") throw new Error("seo: the build produced no index.html");
+      const template = String(built.source);
+      const { pages, notFound } = buildAllPages();
+      for (const page of pages) {
+        const file = path.join(outDir, outputFile(page.path));
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, renderPage(template, page));
+      }
+      writeFileSync(path.join(outDir, "404.html"), renderPage(template, notFound));
+      writeFileSync(path.join(outDir, "sitemap.xml"), sitemap(pages));
+      console.log(`seo: wrote ${pages.length} pages, 404.html and sitemap.xml`);
+    },
+  };
+}
 
 /**
  * In development, serves the admin page at /admin and runs the same /api/admin/*
- * functions that Vercel runs in production, so the admin can be tested locally.
+ * and payment functions that Vercel runs in production, so both can be tested locally.
  */
 function adminDevServer(): Plugin {
   const readBody = (req: IncomingMessage) =>
@@ -38,7 +70,7 @@ function adminDevServer(): Plugin {
           return next();
         }
 
-        const match = url.pathname.match(/^\/api\/admin\/([a-z]+)$/);
+        const match = url.pathname.match(/^\/api\/(admin\/[a-z]+|create-order|verify-payment)$/);
         if (!match) return next();
 
         const send = (status: number, body: unknown) => {
@@ -49,7 +81,7 @@ function adminDevServer(): Plugin {
 
         try {
           const raw = req.method === "GET" ? "" : await readBody(req);
-          const mod = await server.ssrLoadModule(`/api/admin/${match[1]}.ts`);
+          const mod = await server.ssrLoadModule(`/api/${match[1]}.ts`);
           const apiReq = Object.assign(req, { body: raw ? JSON.parse(raw) : undefined });
           const apiRes = {
             status(code: number) {
@@ -65,7 +97,7 @@ function adminDevServer(): Plugin {
           };
           await mod.default(apiReq, apiRes);
         } catch (error) {
-          if ((error as { code?: string }).code === "ERR_LOAD_URL") return send(404, { error: "No such admin action" });
+          if ((error as { code?: string }).code === "ERR_LOAD_URL") return send(404, { error: "No such action" });
           console.error(error);
           send(500, { error: String((error as Error).message ?? error) });
         }
@@ -76,10 +108,10 @@ function adminDevServer(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-  // Make ADMIN_* and GITHUB_* from .env.local available to the local admin API.
+  // Make ADMIN_*, GITHUB_* and RAZORPAY_* from .env / .env.local available to the local API.
   const env = loadEnv(mode, process.cwd(), "");
   for (const [key, value] of Object.entries(env)) {
-    if (/^(ADMIN_|GITHUB_)/.test(key) && process.env[key] === undefined) process.env[key] = value;
+    if (/^(ADMIN_|GITHUB_|RAZORPAY_)/.test(key) && process.env[key] === undefined) process.env[key] = value;
   }
 
   return {
@@ -90,7 +122,7 @@ export default defineConfig(({ mode }) => {
         overlay: false,
       },
     },
-    plugins: [react(), adminDevServer(), mode === "development" && componentTagger()].filter(Boolean),
+    plugins: [react(), adminDevServer(), seoPages(), mode === "development" && componentTagger()].filter(Boolean),
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

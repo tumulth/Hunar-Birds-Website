@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { responsiveImage } from "@/lib/images";
 import { Link, useParams } from "react-router-dom";
 import { Heart, MessageCircle, Minus, Plus } from "lucide-react";
 import {
@@ -7,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import PayNowButton from "@/components/PayNowButton";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import { CrochetFlower, HandTick, PriceTag, Tape } from "@/components/craft";
@@ -21,8 +23,9 @@ import {
 } from "@/data/products";
 import { buildAbsoluteUrl, buildWhatsAppUrl, siteConfig } from "@/data/site";
 import { useSeo } from "@/hooks/useSeo";
+import { NOT_FOUND_SEO, productSeo } from "@/seo/meta";
 import { getDeliveryEstimate } from "@/lib/delivery";
-import { productOrderMessage } from "@/lib/whatsapp";
+import { productLink, productOrderMessage } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 const ProductDetailPage = () => {
@@ -41,38 +44,8 @@ const ProductDetailPage = () => {
     setQuantity(1);
   }, [id]);
 
-  const schema = product
-    ? {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: product.name,
-        description: product.seoDescription,
-        image: product.images.map((image) => buildAbsoluteUrl(image)),
-        brand: { "@type": "Brand", name: siteConfig.name },
-        category: categoryLabels[product.category],
-        material: product.materials.join(", "),
-        offers: {
-          "@type": "Offer",
-          url: buildAbsoluteUrl(`/product/${product.id}`),
-          priceCurrency: "INR",
-          price: product.priceInr,
-          availability:
-            product.stockStatus === "ready-to-ship"
-              ? "https://schema.org/InStock"
-              : "https://schema.org/PreOrder",
-        },
-      }
-    : undefined;
 
-  useSeo({
-    title: product ? `${product.name} | Hunar Birds` : "Product not found | Hunar Birds",
-    description:
-      product?.seoDescription ??
-      "The handmade piece you were looking for is not in the current Hunar Birds collection.",
-    image: product?.images[0],
-    pathname: product ? `/product/${product.id}` : "/shop-crochet",
-    schema,
-  });
+  useSeo(product ? productSeo(product) : { ...NOT_FOUND_SEO, path: "/shop-crochet" });
 
   if (!product) {
     return (
@@ -106,6 +79,20 @@ const ProductDetailPage = () => {
       colour: selectedColor || undefined,
     }),
   );
+
+  // Pieces that are already made can be paid for online; made-to-order pieces are agreed on WhatsApp first.
+  const canPayOnline = product.stockStatus !== "made-to-order";
+  const isCustomChoice = (choice: string) => /^custom\b/i.test(choice);
+  const needsColour = product.colorOptions.length > 1 && !selectedColor;
+  const payBlockedReason = needsSize
+    ? "Choose a size to pay online."
+    : isCustomChoice(selectedSize)
+      ? "Custom sizes are confirmed on WhatsApp before you pay."
+      : needsColour
+        ? "Choose a colour to pay online."
+        : isCustomChoice(selectedColor)
+          ? "Custom colours are confirmed on WhatsApp before you pay."
+          : undefined;
 
   const addToBag = () =>
     addToInquiryBag({
@@ -155,7 +142,7 @@ const ProductDetailPage = () => {
               {product.images.map((image, index) => (
                 <img
                   key={image}
-                  src={image}
+                  {...responsiveImage(image, "100vw")}
                   alt={getProductImageAlt(product, index)}
                   loading={index === 0 ? "eager" : "lazy"}
                   className="aspect-[4/5] w-full shrink-0 snap-center rounded-[20px] bg-paper-deep object-cover"
@@ -194,14 +181,14 @@ const ProductDetailPage = () => {
                     activeImageIndex === index ? "outline-madder" : "outline-transparent hover:outline-ink/40",
                   )}
                 >
-                  <img src={image} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                  <img {...responsiveImage(image, "120px")} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                 </button>
               ))}
             </div>
             <div className="relative aspect-square overflow-hidden rounded-[24px] bg-paper-deep">
               <img
                 key={activeImageIndex}
-                src={product.images[activeImageIndex] ?? product.images[0]}
+                {...responsiveImage(product.images[activeImageIndex] ?? product.images[0], "(min-width: 1024px) 50vw, 100vw")}
                 alt={getProductImageAlt(product, activeImageIndex)}
                 className="h-full w-full animate-in fade-in object-cover duration-500"
               />
@@ -330,6 +317,28 @@ const ProductDetailPage = () => {
               : "Your order opens as a WhatsApp chat with these details filled in. Nothing is charged until you confirm."}
           </p>
 
+          {canPayOnline && (
+            <PayNowButton
+              key={`${product.id}:${quantity}:${selectedSize}:${selectedColor}`}
+              className="mt-5"
+              request={{
+                kind: "product",
+                id: product.id,
+                quantity,
+                size: selectedSize || undefined,
+                colour: selectedColor || undefined,
+              }}
+              amountInr={product.priceInr * quantity}
+              blockedReason={payBlockedReason}
+              link={productLink(product)}
+              details={[
+                selectedSize && `Size: ${selectedSize}`,
+                selectedColor && `Colour: ${selectedColor}`,
+                `Quantity: ${quantity}`,
+              ]}
+            />
+          )}
+
           <div className="notebook relative mt-10 rounded-[6px] pb-[18px] pl-[64px] pr-6 pt-[36px]">
             <Tape className="-top-3 right-8 rotate-3" tone="turmeric" />
             <p className="hand text-[28px] text-madder" style={{ lineHeight: "36px" }}>
@@ -350,6 +359,7 @@ const ProductDetailPage = () => {
             </ul>
           </div>
 
+          <h2 className="sr-only">Details, care and delivery</h2>
           <Accordion type="multiple" className="mt-6">
             <AccordionItem value="materials" className={accordionItem}>
               <AccordionTrigger className={accordionTrigger}>Materials and care</AccordionTrigger>
