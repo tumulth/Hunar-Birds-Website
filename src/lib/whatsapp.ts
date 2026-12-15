@@ -175,7 +175,7 @@ export interface PaidChoice {
 /** Sent after a verified Razorpay payment, so the maker can match it and get the delivery address. */
 export function paidOrderMessage({ label, amountInr, shippingInr, paymentId, link, details = [] }: PaidChoice) {
   return join([
-    "Hi Hunar Birds! I have paid online for this piece:",
+    "Hi Hunar Birds! I have paid online for my order:",
     "",
     `*${label}*`,
     ...details,

@@ -10,9 +10,17 @@ import { buildAbsoluteUrl } from "@/data/site";
 
 const CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
+export interface ProductPaymentLine {
+  id: string;
+  quantity: number;
+  size?: string;
+  colour?: string;
+}
+
 export type PaymentRequest =
-  | { kind: "product"; id: string; quantity: number; size?: string; colour?: string }
-  | { kind: "art"; id: string; version: "original" | "print" };
+  | ({ kind: "product" } & ProductPaymentLine)
+  | { kind: "art"; id: string; version: "original" | "print" }
+  | { kind: "bag"; lines: ProductPaymentLine[] };
 
 export interface PaidOrder {
   orderId: string;
@@ -61,10 +69,13 @@ let scriptPromise: Promise<void> | null = null;
 const PAID_KEY = "hb-paid-orders";
 
 /** One key per piece and choice, e.g. product:mitts:2:S/M:Cocoa */
-export const paymentKey = (request: PaymentRequest) =>
-  request.kind === "product"
-    ? ["product", request.id, request.quantity, request.size ?? "", request.colour ?? ""].join(":")
-    : ["art", request.id, request.version].join(":");
+const lineKey = (line: ProductPaymentLine) => [line.id, line.quantity, line.size ?? "", line.colour ?? ""].join(":");
+
+export const paymentKey = (request: PaymentRequest) => {
+  if (request.kind === "product") return `product:${lineKey(request)}`;
+  if (request.kind === "art") return ["art", request.id, request.version].join(":");
+  return `bag:${request.lines.map(lineKey).sort().join("|")}`;
+};
 
 function readPaid(): Record<string, PaidOrder> {
   try {

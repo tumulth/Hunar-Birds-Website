@@ -25,11 +25,23 @@ interface PayNowButtonProps {
   /** Link to the piece and the customer's choices, repeated in the WhatsApp message after paying. */
   link: string;
   details?: Array<string | false | null | undefined>;
+  /** Text and action for the link under the paid card. Defaults to buying the same piece again. */
+  againLabel?: string;
+  onStartAgain?: () => void;
   className?: string;
 }
 
 /** "Pay now" with Razorpay. After a verified payment it asks for the delivery address on WhatsApp. */
-const PayNowButton = ({ request, amountInr, blockedReason, link, details, className }: PayNowButtonProps) => {
+const PayNowButton = ({
+  request,
+  amountInr,
+  blockedReason,
+  link,
+  details,
+  againLabel = "Buy another one",
+  onStartAgain,
+  className,
+}: PayNowButtonProps) => {
   const [busy, setBusy] = useState(false);
   // A payment already made for exactly this piece and choice (on this device) shows as paid, not as a new Pay button.
   const [paid, setPaid] = useState<PaidOrder | null>(() => rememberedPayment(request));
@@ -72,7 +84,7 @@ const PayNowButton = ({ request, amountInr, blockedReason, link, details, classN
         <p className="mt-1 text-[14px] text-ink/70">Includes {formatPrice(SHIPPING_FEE_INR)} shipping.</p>
         <p className="mt-2 text-[15px] text-ink/80">
           Payment ID <span className="font-mono text-[14px]">{paid.paymentId}</span>. Send us your delivery address on
-          WhatsApp and we will pack your piece.
+          WhatsApp and we will pack your order.
         </p>
         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-stitch mt-4 w-full">
           <MessageCircle className="h-5 w-5" /> Send my address on WhatsApp
@@ -82,10 +94,11 @@ const PayNowButton = ({ request, amountInr, blockedReason, link, details, classN
           onClick={() => {
             forgetPayment(request);
             setPaid(null);
+            onStartAgain?.();
           }}
           className="mt-3 text-[14px] text-ink/70 underline underline-offset-4 hover:text-madder"
         >
-          Buy another one
+          {againLabel}
         </button>
       </div>
     );

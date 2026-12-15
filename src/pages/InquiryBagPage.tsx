@@ -1,17 +1,33 @@
 import { Link } from "react-router-dom";
 import { responsiveImage } from "@/lib/images";
-import { CreditCard, Minus, Plus, Trash2 } from "lucide-react";
-import { useShopActions } from "@/context/ShopActionsContext";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useShopActions, type InquiryBagLine } from "@/context/ShopActionsContext";
 import { formatPrice } from "@/data/products";
-import {
-  buildUpiPaymentUrl,
-  buildWhatsAppUrl,
-  siteConfig,
-} from "@/data/site";
+import { buildAbsoluteUrl, buildWhatsAppUrl } from "@/data/site";
+import PayNowButton from "@/components/PayNowButton";
+import { SHIPPING_FEE_INR } from "@/lib/shipping";
 import { getDeliveryEstimate } from "@/lib/delivery";
 import { useSeo } from "@/hooks/useSeo";
 import { STATIC_PAGES } from "@/seo/meta";
 import { bagMessage } from "@/lib/whatsapp";
+
+const isCustom = (choice?: string) => Boolean(choice && /^custom\b/i.test(choice));
+
+/** Why a bag line cannot be paid online yet (the server checks the same rules), or undefined if it can. */
+function linePayProblem(line: InquiryBagLine): string | undefined {
+  const { product } = line;
+  if (product.stockStatus === "made-to-order") {
+    return `${product.name} is made to order, so its size and colours are agreed on WhatsApp first.`;
+  }
+  if (product.sizes.length > 0 && !line.size) return `Choose a size for ${product.name}.`;
+  if (isCustom(line.size)) return `${product.name} has a custom size, which is confirmed on WhatsApp first.`;
+  if (product.colorOptions.length > 1 && !line.color) return `Choose a colour for ${product.name}.`;
+  if (isCustom(line.color)) return `${product.name} has a custom colour, which is confirmed on WhatsApp first.`;
+  return undefined;
+}
+
+const selectClass =
+  "h-10 rounded-full border-[1.5px] border-dashed border-ink/40 bg-paper-light px-4 text-[15px] text-foreground outline-none focus:border-solid focus:border-ink";
 
 const InquiryBagPage = () => {
   const {
@@ -20,13 +36,25 @@ const InquiryBagPage = () => {
     inquiryTotalInr,
     removeFromInquiryBag,
     updateInquiryQuantity,
+    updateInquiryChoice,
     clearInquiryBag,
   } = useShopActions();
   const whatsappUrl = buildWhatsAppUrl(bagMessage(inquiryLines));
-  const payOnWhatsappUrl = buildWhatsAppUrl(bagMessage(inquiryLines, "pay"));
-  const upiPaymentUrl = buildUpiPaymentUrl(
-    inquiryTotalInr,
-    "Hunar Birds inquiry bag",
+  const payProblem = inquiryLines.map(linePayProblem).find(Boolean);
+  const paymentLines = inquiryLines.map((line) => ({
+    id: line.product.id,
+    quantity: line.quantity,
+    size: line.size || undefined,
+    colour: line.color || (line.product.colorOptions.length === 1 ? line.product.colorOptions[0] : undefined),
+  }));
+  const paidDetails = inquiryLines.map((line) =>
+    [
+      `${line.quantity} x ${line.product.name}`,
+      line.size && `size ${line.size}`,
+      line.color && `colour ${line.color}`,
+    ]
+      .filter(Boolean)
+      .join(", "),
   );
 
   useSeo(STATIC_PAGES["/inquiry-bag"]);
@@ -42,8 +70,8 @@ const InquiryBagPage = () => {
             Your inquiry <em>bag</em>
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground md:text-base">
-            Collect multiple pieces, adjust quantities, then send one clear
-            WhatsApp message for availability, final total, and payment link.
+            Pay for every piece at once with UPI, card or netbanking, or send
+            the bag on WhatsApp if you would like to ask something first.
           </p>
         </section>
 
@@ -93,6 +121,51 @@ const InquiryBagPage = () => {
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
+
+                      {((line.product.sizes.length > 0 && !line.size) ||
+                        (line.product.colorOptions.length > 1 && !line.color)) &&
+                        line.product.stockStatus !== "made-to-order" && (
+                          <div className="flex flex-wrap gap-3">
+                            {line.product.sizes.length > 0 && !line.size && (
+                              <label className="flex flex-col gap-1 text-[14px] font-medium text-ink/80">
+                                Size
+                                <select
+                                  className={selectClass}
+                                  value=""
+                                  onChange={(event) => updateInquiryChoice(line.key, { size: event.target.value })}
+                                >
+                                  <option value="" disabled>
+                                    Choose a size
+                                  </option>
+                                  {line.product.sizes.map((size) => (
+                                    <option key={size} value={size}>
+                                      {size}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
+                            {line.product.colorOptions.length > 1 && !line.color && (
+                              <label className="flex flex-col gap-1 text-[14px] font-medium text-ink/80">
+                                Colour
+                                <select
+                                  className={selectClass}
+                                  value=""
+                                  onChange={(event) => updateInquiryChoice(line.key, { color: event.target.value })}
+                                >
+                                  <option value="" disabled>
+                                    Choose a colour
+                                  </option>
+                                  {line.product.colorOptions.map((colour) => (
+                                    <option key={colour} value={colour}>
+                                      {colour}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
+                          </div>
+                        )}
 
                       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                         {line.size && (
@@ -156,33 +229,40 @@ const InquiryBagPage = () => {
                   <span className="font-medium text-foreground">{inquiryCount}</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span>Estimated product total</span>
+                  <span>Pieces total</span>
                   <span className="font-medium text-foreground">
                     {formatPrice(inquiryTotalInr)}
                   </span>
                 </div>
+                <div className="flex justify-between gap-4">
+                  <span>Shipping in India</span>
+                  <span className="font-medium text-foreground">{formatPrice(SHIPPING_FEE_INR)}</span>
+                </div>
+                <div className="flex justify-between gap-4 border-t border-border/70 pt-3 text-[17px]">
+                  <span className="font-semibold text-foreground">Total</span>
+                  <span className="font-semibold text-foreground">
+                    {formatPrice(inquiryTotalInr + SHIPPING_FEE_INR)}
+                  </span>
+                </div>
               </div>
-              <p className="mt-5 text-[15px] leading-6 text-muted-foreground">
-                Final shipping, customization, and payment are confirmed on
-                WhatsApp before work begins.
-              </p>
               <div className="mt-6 grid gap-3">
+                <PayNowButton
+                  key={paymentLines.map((line) => `${line.id}:${line.quantity}:${line.size}:${line.colour}`).join("|")}
+                  request={{ kind: "bag", lines: paymentLines }}
+                  amountInr={inquiryTotalInr}
+                  blockedReason={payProblem}
+                  link={buildAbsoluteUrl("/inquiry-bag")}
+                  details={paidDetails}
+                  againLabel="Empty the bag and start again"
+                  onStartAgain={clearInquiryBag}
+                />
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-stitch w-full"
+                  className="btn-outline-stitch w-full"
                 >
-                  Send inquiry on WhatsApp
-                </a>
-                <a
-                  href={siteConfig.razorpayPaymentLink || upiPaymentUrl || payOnWhatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline-stitch w-full gap-2"
-                >
-                  <CreditCard className="h-4 w-4" />
-                  Razorpay / UPI link
+                  Ask a question on WhatsApp first
                 </a>
                 <button
                   type="button"
