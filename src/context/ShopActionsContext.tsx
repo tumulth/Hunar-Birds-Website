@@ -36,6 +36,7 @@ interface ShopActionsContextValue {
   addToInquiryBag: (item: InquiryBagItem) => void;
   removeFromInquiryBag: (key: string) => void;
   updateInquiryQuantity: (key: string, quantity: number) => void;
+  updateInquiryChoice: (key: string, choice: { size?: string; color?: string }) => void;
   clearInquiryBag: () => void;
 }
 
@@ -152,6 +153,32 @@ export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
     );
   }, []);
 
+  /** Sets a line's size or colour. If that makes it the same as another line, the two are merged. */
+  const updateInquiryChoice = useCallback(
+    (key: string, choice: { size?: string; color?: string }) => {
+      setInquiryItems((currentItems) => {
+        const target = currentItems.find((item) => getInquiryItemKey(item) === key);
+        if (!target) return currentItems;
+        const updated = { ...target, ...choice };
+        const updatedKey = getInquiryItemKey(updated);
+        const twin = currentItems.find(
+          (item) => item !== target && getInquiryItemKey(item) === updatedKey,
+        );
+        if (twin) {
+          return currentItems
+            .filter((item) => item !== target)
+            .map((item) =>
+              item === twin
+                ? { ...item, quantity: normalizeQuantity(item.quantity + target.quantity) }
+                : item,
+            );
+        }
+        return currentItems.map((item) => (item === target ? updated : item));
+      });
+    },
+    [],
+  );
+
   const clearInquiryBag = useCallback(() => {
     setInquiryItems([]);
   }, []);
@@ -197,6 +224,7 @@ export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
       addToInquiryBag,
       removeFromInquiryBag,
       updateInquiryQuantity,
+      updateInquiryChoice,
       clearInquiryBag,
     };
   }, [
@@ -207,6 +235,7 @@ export const ShopActionsProvider = ({ children }: { children: ReactNode }) => {
     addToInquiryBag,
     removeFromInquiryBag,
     updateInquiryQuantity,
+    updateInquiryChoice,
     clearInquiryBag,
   ]);
 

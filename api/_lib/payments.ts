@@ -65,14 +65,14 @@ export interface PricedItem {
   notes: Record<string, string>;
 }
 
-/** Turns what the browser asked for into a priced item, or explains why it cannot be paid online. */
-export function priceRequest(body: Record<string, unknown>): { item?: PricedItem; problem?: string } {
-  const kind = text(body.kind, 10);
+export const MAX_BAG_LINES = 10;
+
+/** One crochet piece with its choices, checked against the shop's own data. */
+function priceProduct(body: Record<string, unknown>, catalogue: ProductRow[]): { item?: PricedItem; problem?: string } {
   const id = text(body.id, 80);
   if (!id) return { problem: "Say which piece you are paying for." };
-
-  if (kind === "product") {
-    const product = readContent<ProductRow>("products.json").find((row) => row.id === id);
+  {
+    const product = catalogue.find((row) => row.id === id);
     if (!product) return { problem: "That piece is not in the shop any more." };
     if (product.stockStatus === "made-to-order") {
       return { problem: "This piece is made to order, so we confirm the size and colours on WhatsApp before you pay." };
@@ -102,6 +102,59 @@ export function priceRequest(body: Record<string, unknown>): { item?: PricedItem
     if (colour || product.colorOptions.length === 1) notes.colour = colour || product.colorOptions[0];
     return { item: { label: product.name, unitPriceInr: product.priceInr, quantity, notes } };
   }
+}
+
+/** The bag: several pieces in one payment, priced line by line. Shipping is added once by the caller. */
+function priceBag(body: Record<string, unknown>): { item?: PricedItem; problem?: string } {
+  const lines = Array.isArray(body.lines) ? body.lines : [];
+  if (lines.length === 0) return { problem: "Your bag is empty." };
+  if (lines.length > MAX_BAG_LINES) {
+    return { problem: `Online payment takes up to ${MAX_BAG_LINES} different pieces at once. Please send a bigger bag on WhatsApp.` };
+  }
+
+  const catalogue = readContent<ProductRow>("products.json");
+  const priced: PricedItem[] = [];
+  for (const raw of lines) {
+    const line = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+    const { item, problem } = priceProduct(line, catalogue);
+    if (!item) {
+      const name = catalogue.find((row) => row.id === text(line.id, 80))?.name;
+      return { problem: name ? `${name}: ${problem}` : problem };
+    }
+    priced.push(item);
+  }
+
+  const pieces = priced.reduce((sum, item) => sum + item.quantity, 0);
+  const totalInr = priced.reduce((sum, item) => sum + item.unitPriceInr * item.quantity, 0);
+  // Razorpay keeps at most 15 notes of 256 characters; one note per line fits (10 lines + 3 totals).
+  const notes: Record<string, string> = { pieces: String(pieces) };
+  priced.forEach((item, index) => {
+    notes[`line_${index + 1}`] = [
+      `${item.notes.piece} x${item.quantity}`,
+      item.notes.size && `size ${item.notes.size}`,
+      item.notes.colour && `colour ${item.notes.colour}`,
+      `id ${item.notes.piece_id}`,
+    ]
+      .filter(Boolean)
+      .join(", ")
+      .slice(0, 250);
+  });
+
+  const label =
+    priced.length === 1 && pieces === 1
+      ? priced[0].label
+      : `${pieces} pieces: ${priced.map((item) => item.label).join(", ")}`.slice(0, 120);
+  return { item: { label, unitPriceInr: totalInr, quantity: 1, notes } };
+}
+
+/** Turns what the browser asked for into a priced item, or explains why it cannot be paid online. */
+export function priceRequest(body: Record<string, unknown>): { item?: PricedItem; problem?: string } {
+  const kind = text(body.kind, 10);
+  if (kind === "bag") return priceBag(body);
+  if (kind === "product") return priceProduct(body, readContent<ProductRow>("products.json"));
+
+  const id = text(body.id, 80);
+  if (!id) return { problem: "Say which piece you are paying for." };
 
   if (kind === "art") {
     const artwork = readContent<ArtworkRow>("artworks.json").find((row) => row.id === id);
